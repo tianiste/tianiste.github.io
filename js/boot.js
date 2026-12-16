@@ -1,5 +1,10 @@
 // Show the still image first; load the 3D desk once the page has settled.
 // On data saver or slow connections, wait until the visitor asks for it.
+// The desk zooms in as you scroll, so a reload should start from the wide shot,
+// not wherever the browser left off. Links to a section (#work) still jump there.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (!location.hash) scrollTo(0, 0);
+
 const conn = navigator.connection || {};
 const slow = new URLSearchParams(location.search).has('lite') || conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 2);
 const btn = document.querySelector('.load-3d');
