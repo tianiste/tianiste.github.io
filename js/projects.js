@@ -1,10 +1,11 @@
 import { getLang, t } from './i18n.js';
 
 // Real projects, details taken from each repo's README.
-const PROJECTS = [
+export const PROJECTS = [
   {
     id: 'skyprogression', name: 'skyprogression', lang: 'Java', kind: { en: 'Mod, site, API', sl: 'Mod, stran, API' },
-    stack: ['Java', 'Fabric', 'TypeScript', 'Astro', 'Cloudflare Workers'],
+    stack: ['Java', 'Fabric', 'TypeScript', 'Astro', 'React', 'Tailwind CSS', 'Cloudflare Workers', 'GitHub Actions'],
+    tags: ['REST API'],
     live: 'https://skyprogression.dev', code: 'https://github.com/tianiste/SkyProgression',
     stats: [{ n: '~500', en: 'visits in 30 days', sl: 'obiskov v 30 dneh' }, { n: '47k', en: 'API requests in 30 days', sl: 'zahtev na API v 30 dneh' }],
     en: {
@@ -20,7 +21,8 @@ const PROJECTS = [
   },
   {
     id: 'um-calendar', name: 'um-calendar', lang: 'Go', kind: { en: 'Web app, API', sl: 'Aplikacija, API' },
-    stack: ['Go', 'PostgreSQL', 'TypeScript', 'Cloudflare Workers', 'D1', 'Service worker'],
+    stack: ['Go', 'PostgreSQL', 'Docker', 'TypeScript', 'Cloudflare Workers', 'D1', 'Vue', 'Tailwind CSS', 'PWA', 'GitHub Actions'],
+    tags: ['REST API', 'SQL', 'Azure', 'ASP.NET Core'],
     live: 'https://umcalendar.com', code: 'https://github.com/tianiste/um-calendar-backend-go',
     stats: [{ n: '48k', en: 'API requests in 30 days', sl: 'zahtev na API v 30 dneh' }, { n: '4', en: 'backends, Python to Go to the edge', sl: 'backendi, od Pythona do Go in roba' }],
     caseStudy: 'case/um-calendar.html',
@@ -68,7 +70,8 @@ const PROJECTS = [
   },
   {
     id: 'klassdeck', name: 'klassdeck', lang: 'TypeScript', kind: { en: 'Web app', sl: 'Spletna aplikacija' },
-    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'MCP', 'OAuth 2.1'],
+    stack: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Tailwind CSS', 'MCP', 'OAuth 2.1'],
+    tags: ['SQL', 'Vercel'],
     live: 'https://klassdeck.vercel.app', code: 'https://github.com/tianiste/klassdeck',
     cmd: 'npm run smoke   # checks the whole MCP flow',
     en: {
@@ -130,7 +133,8 @@ const PROJECTS = [
   },
   {
     id: 'workout-tracker', name: 'workout-tracker-api', lang: 'Go', kind: { en: 'API', sl: 'API' },
-    stack: ['Go', 'Gin', 'SQLite', 'JWT', 'Docker'],
+    stack: ['Go', 'Gin', 'SQLite', 'Redis', 'JWT', 'Docker'],
+    tags: ['REST API', 'SQL'],
     code: 'https://github.com/tianiste/workout-tracker-api',
     en: {
       title: 'Workout tracker API',
@@ -176,7 +180,7 @@ const PROJECTS = [
   },
   {
     id: 'patchwatch', name: 'deadlock-patchwatch', lang: 'Python', kind: { en: 'Web app', sl: 'Spletna aplikacija' },
-    stack: ['Python', 'JavaScript', 'Steam News API', 'GitHub Pages'],
+    stack: ['Python', 'JavaScript', 'Steam News API', 'GitHub Actions', 'GitHub Pages'],
     live: 'https://tianiste.github.io/deadlock-patchwatch/', code: 'https://github.com/tianiste/deadlock-patchwatch',
     en: {
       title: 'Deadlock Patchwatch',
@@ -206,7 +210,8 @@ const PROJECTS = [
   },
   {
     id: 'gym-tracker', name: 'gym-tracker', lang: 'TypeScript', kind: { en: 'Web app', sl: 'Spletna aplikacija' },
-    stack: ['TypeScript', 'PWA', 'PostgreSQL'],
+    stack: ['TypeScript', 'React', 'Vite', 'Tailwind CSS', 'PWA', 'PostgreSQL'],
+    tags: ['SQL'],
     live: 'https://gymlog.tech',
     en: {
       title: 'Gym Tracker',
@@ -271,6 +276,10 @@ const ORDER = ['skyprogression', 'um-calendar', 'cenko', 'modpaddock', 'ac-host'
 PROJECTS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 const groupOf = (p) => (p.live || p.download ? 'live' : 'code');
 
+// Exact tag match for 'tag:a,b' queries (used by the skills list).
+export const tagsOf = (p) => [p.lang, ...p.stack, ...(p.tags || [])].map((x) => x.toLowerCase());
+export const hasTag = (p, wanted) => { const own = tagsOf(p); return wanted.some((w) => own.includes(w.toLowerCase())); };
+
 const LANG_COLOR = { Go: '#79dac8', TypeScript: '#80a0ff', HTML: '#de935f', Python: '#e3c78a', Java: '#ff5189', 'C#': '#ae81ff', Rust: '#f09479', JavaScript: '#c6c684' };
 
 const root = document.querySelector('[data-projects]');
@@ -288,6 +297,7 @@ function init(root) {
 
   const matches = (p, q) => {
     if (!q) return true;
+    if (q.toLowerCase().startsWith('tag:')) return hasTag(p, q.slice(4).split(',').map((x) => x.trim()).filter(Boolean));
     const text = [p.name, p.lang, p.kind.en, p.kind.sl, p.en.title, p.en.summary, p.sl.summary, ...p.stack].join(' ').toLowerCase();
     return q.toLowerCase().split(/\s+/).every((w) => text.includes(w));
   };
@@ -397,5 +407,7 @@ function init(root) {
     }
   });
   document.addEventListener('langchange', renderList);
+  // the skills list asks for a filter, e.g. 'tag:react'
+  document.addEventListener('picker:filter', (e) => { input.value = e.detail; active = 0; renderList(); });
   renderList();
 }

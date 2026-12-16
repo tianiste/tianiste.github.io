@@ -223,3 +223,31 @@ h1 { font-size: clamp(40px, 5.4vw, 76px); line-height: .98; font-weight: 500; le
   .case-diagram svg { min-width: 620px; }
   .case-stats dd { font-size: 32px; }
 }
+
+/* ---------- skills (left column of Experience) ---------- */
+.skills { margin-top: 36px; display: grid; gap: 22px; }
+.skills-title { margin: 0 0 10px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.skills-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.skill { font: inherit; display: inline-flex; align-items: center; border-radius: 6px; line-height: 1.2; }
+button.skill { cursor: pointer; transition: border-color .15s, color .15s, background-color .15s; }
+button.skill:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+/* backend: big, accented */
+.tier-main .skills-title { color: var(--ink); font-size: 17px; }
+.tier-main .skill { min-height: 40px; padding: 0 14px; font-family: 'JetBrains Mono', var(--mono); font-size: 15px; color: var(--ink); background: rgba(0, 173, 216, .08); border: 1px solid rgba(0, 173, 216, .45); }
+.tier-main button.skill:hover { background: rgba(0, 173, 216, .18); border-color: var(--go); }
+.tier-main .skill-lead { font-size: 18px; font-weight: 700; padding: 0 18px; min-height: 44px; color: var(--go-ink); background: var(--go); border-color: var(--go); }
+.tier-main .skill-lead:hover { background: #33c1e4; }
+/* other languages, systems: quieter chips */
+.tier-mid .skill { min-height: 34px; padding: 0 12px; font-family: 'JetBrains Mono', var(--mono); font-size: 14px; color: var(--ink-2); background: none; border: 1px solid #2d3d48; }
+.tier-mid button.skill:hover { color: var(--ink); border-color: var(--ink-3); }
+/* frontend and tools: plain text */
+.tier-low .skills-list { gap: 2px 14px; }
+.tier-low .skill { min-height: 30px; padding: 0; font-size: 15px; color: var(--ink-3); background: none; border: 0; }
+.tier-low button.skill { text-decoration: underline; text-decoration-color: #2d3d48; text-underline-offset: 4px; }
+.tier-low button.skill:hover { color: var(--ink-2); text-decoration-color: var(--ink-3); }
+.skill-plain { cursor: default; }
+.skills-hint { margin: 18px 0 0; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+/* the column is tall now: only pin it when the window has room */
+@media (max-height: 880px) { .exp-side { position: static; } }
+@media (max-width: 860px) { .skills { margin-top: 24px; } .tier-low .skill { min-height: 36px; } }
+.tier-mid .skill-plain { border-style: dashed; color: var(--ink-3); }
