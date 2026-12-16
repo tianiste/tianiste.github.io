@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tian Istenič — backend developer</title>
+<meta name="description" content="Tian Istenič, Go backend developer and FOV Maribor student. Available now for a backend internship or student job.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top">tian istenič</a>
+  <nav aria-label="Main">
+    <a href="#work" data-i18n="nav.work">work</a>
+    <a href="#experience" data-i18n="nav.exp">experience</a>
+    <a href="#contact" data-i18n="nav.contact">contact</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="sl" aria-pressed="false">SL</button>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="stage" aria-label="Intro">
+    <div class="sticky">
+      <picture class="poster" aria-hidden="true">
+        <source media="(max-width: 759px)" srcset="assets/desk-tall.webp">
+        <img src="assets/desk-wide.webp" alt="" fetchpriority="high" decoding="async">
+      </picture>
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <button type="button" class="load-3d" hidden data-i18n="hero.load3d">Load the 3D desk</button>
+      <div class="hero-copy">
+        <p class="status"><span class="status-dot" aria-hidden="true"></span><span data-i18n="hero.status">Available now: internship or student job</span></p>
+        <h1 data-i18n="hero.title">I build the parts of the web you don't see.</h1>
+        <p data-i18n="hero.body">Go backend developer and student at FOV Maribor. Interned at NGEN, won Best use of APIs at Dragonhack, and runs apps people actually use.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#work" data-i18n="hero.cta">See the work</a>
+          <a class="btn btn-ghost" href="mailto:tian.istenic34@gmail.com" data-i18n="hero.mail">Email me</a>
+          <a class="link" href="https://github.com/tianiste" rel="noopener">github.com/tianiste</a>
+        </div>
+      </div>
+      <p class="hint" data-i18n="hero.hint">Drag to look around · scroll to sit down</p>
+    </div>
+  </section>
+
+  <section id="work" class="work" aria-labelledby="work-title">
+    <div class="work-head">
+      <h2 id="work-title" data-i18n="work.title">Projects</h2>
+      <p data-i18n="work.intro">Shipped work first. Type to filter, use the arrow keys, press Enter to open.</p>
+    </div>
+    <div class="picker" data-projects>
+      <div class="pane pane-prompt">
+        <span class="pane-title" aria-hidden="true">Find Files</span>
+        <label class="sr-only" for="picker-input" data-i18n="work.filter">Filter projects</label>
+        <span class="prompt" aria-hidden="true">&gt;</span>
+        <input id="picker-input" class="picker-input" type="text" autocomplete="off" spellcheck="false"
+          role="combobox" aria-expanded="true" aria-controls="picker-list" aria-autocomplete="list"
+          data-i18n-placeholder="work.placeholder" placeholder="go, api, web…">
+        <span class="picker-count" aria-live="polite"></span>
+      </div>
+      <div class="pane pane-results">
+        <span class="pane-title" data-i18n="work.results">Results</span>
+        <ul id="picker-list" class="picker-list" role="listbox" data-i18n-label="work.title" aria-label="Projects"></ul>
+      </div>
+      <div class="pane pane-preview">
+        <span class="pane-title" data-i18n="work.preview">Preview</span>
+        <div class="picker-preview" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" class="exp" aria-labelledby="exp-title">
+    <div class="exp-side">
+      <h2 id="exp-title" data-i18n="exp.title">Experience</h2>
+      <p class="exp-cmd" aria-hidden="true"><span>$</span> git log --graph</p>
+    </div>
+    <ol class="log" data-experience></ol>
+  </section>
+
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title" data-i18n="contact.title">Available now for a backend internship or student job.</h2>
+    <p class="contact-body" data-i18n="contact.body">Based in Žiri, Slovenia. Open to on-site or hybrid work.</p>
+    <div class="contact-mail">
+      <a class="mail" href="mailto:tian.istenic34@gmail.com">tian.istenic34@gmail.com</a>
+      <button type="button" class="copy" data-copy="tian.istenic34@gmail.com" data-i18n="contact.copy">Copy email</button>
+      <span class="copied" role="status" aria-live="polite"></span>
+    </div>
+    <ul class="contact-links">
+      <li><a href="https://www.linkedin.com/in/tian-istenic" rel="noopener" target="_blank">LinkedIn</a></li>
+      <li><a href="https://github.com/tianiste" rel="noopener" target="_blank">GitHub</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>© 2026 Tian Istenič</p>
+</footer>
+
+<script type="module" src="js/i18n.js"></script>
+<script type="module" src="js/projects.js"></script>
+<script type="module" src="js/experience.js"></script>
+<script type="module" src="js/contact.js"></script>
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>

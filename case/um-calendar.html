@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UM Calendar case study: Tian Istenič</title>
+<meta name="description" content="How Tian Istenič rebuilt the UM Calendar backend four times, from Python to C# to Go to a Cloudflare Worker, and what each rewrite fixed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="case-page">
+<header class="nav">
+  <a class="brand" href="../#top">tian istenič</a>
+  <nav aria-label="Main">
+    <a href="../#work" data-i18n="nav.work">work</a>
+    <a href="../#experience" data-i18n="nav.exp">experience</a>
+    <a href="../#contact" data-i18n="nav.contact">contact</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="sl" aria-pressed="false">SL</button>
+    </div>
+  </nav>
+</header>
+
+<main class="case">
+  <a class="case-back" href="../#work" data-i18n="case.back">Back to projects</a>
+
+  <!-- ===================== ENGLISH ===================== -->
+  <article data-only-lang="en">
+    <header class="case-head">
+      <p class="case-kicker">Case study · <a href="https://umcalendar.com" rel="noopener" target="_blank">umcalendar.com</a></p>
+      <h1>UM Calendar: one timetable, four backends</h1>
+      <p class="case-lede">Students at the Faculty of Organizational Sciences (FOV) check their timetable on a faculty site that wasn't made for phones or calendar apps. UM Calendar turns it into a fast app and into <code>.ics</code> feeds that Google or Apple Calendar can subscribe to. I have built the backend four times. Each new version fixed a specific problem with the one before.</p>
+      <dl class="case-stats">
+        <div><dt>API requests in 30 days</dt><dd>48k</dd></div>
+        <div><dt>visits to the app in 30 days</dt><dd>~190</dd></div>
+        <div><dt>backends, Python to the edge</dt><dd>4</dd></div>
+      </dl>
+      <p class="pv-source">Cloudflare analytics, Nov to Dec 2026</p>
+    </header>
+
+    <section>
+      <h2>How it works today</h2>
+      <p>The whole backend is one Cloudflare Worker with a D1 database. There's no server, container or Postgres to keep alive, and it runs on the free plan.</p>
+    </section>
+  </article>
+
+  <!-- ===================== SLOVENŠČINA ===================== -->
+  <article data-only-lang="sl" hidden>
+    <header class="case-head">
+      <p class="case-kicker">Študija primera · <a href="https://umcalendar.com" rel="noopener" target="_blank">umcalendar.com</a></p>
+      <h1>UM Calendar: en urnik, štirje backendi</h1>
+      <p class="case-lede">Študenti Fakultete za organizacijske vede (FOV) urnik preverjajo na fakultetni strani, ki ni narejena za telefone ali koledarske aplikacije. UM Calendar iz nje naredi hitro aplikacijo in <code>.ics</code> vire, na katere se naročiš v Google ali Apple koledarju. Backend sem zgradil štirikrat. Vsaka nova različica je odpravila konkretno težavo prejšnje.</p>
+      <dl class="case-stats">
+        <div><dt>zahtev na API v 30 dneh</dt><dd>48k</dd></div>
+        <div><dt>obiskov aplikacije v 30 dneh</dt><dd>~190</dd></div>
+        <div><dt>backendi, od Pythona do roba</dt><dd>4</dd></div>
+      </dl>
+      <p class="pv-source">Analitika Cloudflare, nov. do dec. 2026</p>
+    </header>
+
+    <section>
+      <h2>Kako deluje danes</h2>
+      <p>Celoten backend je en Cloudflare Worker z bazo D1. Ni strežnika, vsebnika ali Postgresa, ki bi ga bilo treba vzdrževati, in teče na brezplačnem paketu.</p>
+    </section>
+  </article>
+
+  <!-- shared diagram: labels are names, so one version serves both languages -->
+  <figure class="case-diagram" aria-labelledby="diagram-cap">
+    <svg viewBox="0 0 960 330" role="img" aria-labelledby="diagram-title">
+      <title id="diagram-title">urnik.fov.um.si is checked by two cron triggers that write to D1; the API Worker serves D1 to umcalendar.com and to calendar apps.</title>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5F717C"/></marker>
+      </defs>
+      <g font-family="JetBrains Mono, monospace" font-size="14">
+        <rect x="10" y="125" width="170" height="70" rx="8" fill="#0f1a22" stroke="#2d3d48"/>
+        <text x="95" y="155" text-anchor="middle" fill="#E9EEF1">urnik.fov.um.si</text>
+        <text x="95" y="177" text-anchor="middle" fill="#5F717C" font-size="12">faculty timetable</text>
+
+        <rect x="250" y="40" width="200" height="74" rx="8" fill="#0f1a22" stroke="#e3c78a"/>
+        <text x="350" y="70" text-anchor="middle" fill="#e3c78a">cron :17 hourly</text>
+        <text x="350" y="92" text-anchor="middle" fill="#9AABB6" font-size="12">refresh programme list</text>
+        <rect x="250" y="206" width="200" height="74" rx="8" fill="#0f1a22" stroke="#e3c78a"/>
+        <text x="350" y="236" text-anchor="middle" fill="#e3c78a">cron every minute</text>
+        <text x="350" y="258" text-anchor="middle" fill="#9AABB6" font-size="12">refresh 1 oldest calendar</text>
+
+        <rect x="520" y="125" width="120" height="70" rx="8" fill="#0f1a22" stroke="#cf87e8"/>
+        <text x="580" y="157" text-anchor="middle" fill="#cf87e8">D1</text>
+        <text x="580" y="178" text-anchor="middle" fill="#5F717C" font-size="12">SQLite</text>
+
+        <rect x="700" y="125" width="110" height="70" rx="8" fill="#0f1a22" stroke="#00ADD8"/>
+        <text x="755" y="155" text-anchor="middle" fill="#00ADD8">API</text>
+        <text x="755" y="177" text-anchor="middle" fill="#5F717C" font-size="12">Worker</text>
+
+        <rect x="845" y="60" width="105" height="64" rx="8" fill="#0f1a22" stroke="#2d3d48"/>
+        <text x="897" y="88" text-anchor="middle" fill="#E9EEF1" font-size="12">umcalendar</text>
+        <text x="897" y="106" text-anchor="middle" fill="#E9EEF1" font-size="12">.com</text>
+        <rect x="845" y="196" width="105" height="64" rx="8" fill="#0f1a22" stroke="#2d3d48"/>
+        <text x="897" y="224" text-anchor="middle" fill="#E9EEF1" font-size="12">calendar</text>
+        <text x="897" y="242" text-anchor="middle" fill="#E9EEF1" font-size="12">apps .ics</text>
+      </g>
+      <g stroke="#5F717C" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+        <path d="M250 77 C 215 77, 215 140, 182 148"/>
+        <path d="M250 243 C 215 243, 215 180, 182 172"/>
+        <path d="M452 77 C 490 77, 490 140, 518 150"/>
+        <path d="M452 243 C 490 243, 490 180, 518 170"/>
+        <path d="M642 160 L 698 160"/>
+        <path d="M812 148 L 843 100"/>
+        <path d="M812 172 L 843 220"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="#5F717C">
+        <text x="12" y="216">ETag / If-Modified-Since</text>
+        <text x="655" y="150">5 min cache</text>
+      </g>
+    </svg>
+    <figcaption id="diagram-cap" data-i18n="case.diagram">The current system. The faculty site is only asked about what may have changed, and at most one calendar a minute.</figcaption>
+  </figure>
+
+  <article data-only-lang="en">
+    <section>
+      <h2>Four versions, and why each one changed</h2>
+      <ol class="log case-log">
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">Oct 2025</span></div>
+          <h3 class="log-role">v1: Python and Flask<span class="log-org">One self-hosted app</span></h3>
+          <p>Scraped the programme list from the faculty dropdown, downloaded every <code>.ics</code>, and served them with a small month view. From day one it sent <code>ETag</code> and <code>Last-Modified</code> headers back to the faculty server, so unchanged timetables weren't downloaded again.</p>
+          <p class="case-why"><strong>What it taught me:</strong> scraping, storage, API and UI in one process is quick to start and hard to change. I split them apart.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">Nov 2025</span></div>
+          <h3 class="log-role">v2: C# and ASP.NET Core on Azure<span class="log-org">API plus a separate frontend on Cloudflare Pages</span></h3>
+          <p>A proper REST API with Swagger docs and JWT tokens behind an API key. A GitHub Actions workflow scraped the timetables every day at 3 AM UTC, and the frontend moved into its own repo.</p>
+          <p class="case-why"><strong>The problem:</strong> a class moved at noon stayed wrong until 3 AM. And tokens in front of public timetable data only made the API harder to use.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">Mar 2026</span></div>
+          <h3 class="log-role">v3: Go and Postgres on Azure<span class="log-org">The version on my nvim screen</span></h3>
+          <p>Syncs every hour in the background, with conditional requests and a content-hash fallback for servers that don't send validators. Rate limiting per client IP, a 5-minute in-memory cache, a tuned connection pool, structured JSON logs and automatic migrations. If the database is down at startup it falls back to scraping in memory, so the endpoints keep answering.</p>
+          <p class="case-why"><strong>The problem:</strong> it was fast and reliable, but it ran on Azure, and I used up the free tier. A student timetable shouldn't cost money to run.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">Oct 2026</span><span class="log-now">(live)</span></div>
+          <h3 class="log-role">v4: TypeScript on a Cloudflare Worker<span class="log-org">D1 instead of Postgres, cron instead of a background loop</span></h3>
+          <p>Cloudflare Workers host it for free, but they run JavaScript, not Go. So I ported the service to TypeScript with the same endpoints, and the frontend only needed the new API address.</p>
+          <p>An hourly trigger refreshes the programme list. A second trigger runs every minute and refreshes at most one calendar, the one checked longest ago, never more than once an hour each. That spreads the load on the faculty server instead of hitting it with every programme at once.</p>
+          <p>Responses reuse checked content for five minutes; older content is revalidated, and a <code>304</code> keeps what's stored. A failed check never replaces good data, and after an outage, due calendars retry on their own. CORS only allows umcalendar.com. Tests run in the Workers runtime against a local D1 and a mocked faculty server.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>The app students open</h2>
+      <ul class="log-points case-points">
+        <li>Works offline: a service worker caches the app, and each programme's timetable is saved on the phone, with a notice when it's stale.</li>
+        <li>View and date live in the URL, so Back works and a link opens the same day.</li>
+        <li>Phone layout with swipe navigation, the next class with its room and a countdown, and English or Slovenian based on the device.</li>
+        <li>Several programmes at once, with warnings when classes overlap and highlights when a refresh moved something.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What I'd tell myself at v1</h2>
+      <ul class="log-points case-points">
+        <li><strong>Be polite to the source.</strong> Conditional requests and one calendar a minute cost the faculty server almost nothing.</li>
+        <li><strong>Never throw away good data.</strong> A failed refresh keeps the last timetable that worked, on the server and on the phone.</li>
+        <li><strong>Check what hosting costs before you build.</strong> The fourth version does more than the third and runs for free.</li>
+      </ul>
+    </section>
+  </article>
+
+  <article data-only-lang="sl" hidden>
+    <section>
+      <h2>Štiri različice in zakaj se je vsaka spremenila</h2>
+      <ol class="log case-log">
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">okt. 2025</span></div>
+          <h3 class="log-role">v1: Python in Flask<span class="log-org">Ena aplikacija na lastnem strežniku</span></h3>
+          <p>Iz spustnega seznama na fakultetni strani je pobral programe, prenesel vse <code>.ics</code> datoteke in jih prikazal v preprostem mesečnem pogledu. Že od začetka je fakultetnemu strežniku vračal glavi <code>ETag</code> in <code>Last-Modified</code>, da nespremenjenih urnikov ni prenašal znova.</p>
+          <p class="case-why"><strong>Kaj me je naučil:</strong> zajem, shramba, API in vmesnik v enem procesu je hitro začeti in težko spreminjati. Zato sem jih ločil.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">nov. 2025</span></div>
+          <h3 class="log-role">v2: C# in ASP.NET Core na Azure<span class="log-org">API in ločen frontend na Cloudflare Pages</span></h3>
+          <p>Pravi REST API z dokumentacijo Swagger in žetoni JWT za API ključem. GitHub Actions je urnike pobral vsak dan ob 3.00 UTC, frontend pa je dobil svoj repozitorij.</p>
+          <p class="case-why"><strong>Težava:</strong> predavanje, prestavljeno opoldne, je bilo napačno do treh zjutraj. Žetoni pred javnimi podatki o urniku pa so API le otežili.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">mar. 2026</span></div>
+          <h3 class="log-role">v3: Go in Postgres na Azure<span class="log-org">Različica na mojem nvim zaslonu</span></h3>
+          <p>Vsako uro se sinhronizira v ozadju, s pogojnimi zahtevami in rezervnim preverjanjem z zgoščeno vrednostjo za strežnike brez validatorjev. Omejevanje zahtev po IP, 5-minutni predpomnilnik v pomnilniku, nastavljen bazen povezav, strukturirani JSON dnevniki in samodejne migracije. Če baza ob zagonu ne deluje, preklopi na zajem v pomnilniku, zato končne točke še vedno odgovarjajo.</p>
+          <p class="case-why"><strong>Težava:</strong> bil je hiter in zanesljiv, a je tekel na Azure, kjer sem porabil brezplačni paket. Študentski urnik ne bi smel stati denarja.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">okt. 2026</span><span class="log-now">(v živo)</span></div>
+          <h3 class="log-role">v4: TypeScript na Cloudflare Workerju<span class="log-org">D1 namesto Postgresa, cron namesto zanke v ozadju</span></h3>
+          <p>Cloudflare Workers ga gosti brezplačno, a poganja JavaScript, ne Go. Zato sem storitev prenesel v TypeScript z enakimi končnimi točkami, frontend pa je potreboval le nov naslov API-ja.</p>
+          <p>Urni sprožilec osveži seznam programov. Drugi sprožilec teče vsako minuto in osveži največ en koledar, tistega, ki je bil preverjen najdlje nazaj, vsakega največ enkrat na uro. Tako se obremenitev fakultetnega strežnika razporedi, namesto da bi ga zadeli vsi programi naenkrat.</p>
+          <p>Odgovori pet minut uporabljajo preverjeno vsebino; starejša se ponovno preveri, <code>304</code> pa ohrani shranjeno. Neuspelo preverjanje nikoli ne zamenja dobrih podatkov, po izpadu pa se zapadli koledarji osvežijo sami. CORS dovoli le umcalendar.com. Testi tečejo v okolju Workers z lokalno bazo D1 in simuliranim fakultetnim strežnikom.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Aplikacija, ki jo odprejo študenti</h2>
+      <ul class="log-points case-points">
+        <li>Deluje brez povezave: service worker shrani aplikacijo, urnik vsakega programa pa se shrani na telefon, z obvestilom, ko je zastarel.</li>
+        <li>Pogled in datum sta v URL-ju, zato gumb Nazaj deluje in povezava odpre isti dan.</li>
+        <li>Postavitev za telefon s potegi, naslednje predavanje s predavalnico in odštevanjem ter angleščina ali slovenščina glede na napravo.</li>
+        <li>Več programov hkrati, z opozorili, ko se predavanja prekrivajo, in poudarki, ko je osvežitev kaj premaknila.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Kaj bi povedal sebi pri v1</h2>
+      <ul class="log-points case-points">
+        <li><strong>Bodi vljuden do vira.</strong> Pogojne zahteve in en koledar na minuto fakultetni strežnik ne stanejo skoraj nič.</li>
+        <li><strong>Nikoli ne zavrzi dobrih podatkov.</strong> Neuspela osvežitev obdrži zadnji delujoči urnik, na strežniku in na telefonu.</li>
+        <li><strong>Preveri, koliko stane gostovanje, preden gradiš.</strong> Četrta različica naredi več kot tretja in teče brezplačno.</li>
+      </ul>
+    </section>
+  </article>
+
+  <section class="case-links">
+    <h2 data-i18n="case.code">The code</h2>
+    <ul>
+      <li><a href="https://github.com/tianiste/um-calendar-backend-ts" rel="noopener" target="_blank">um-calendar-backend-ts</a> <span data-i18n="case.v4">v4, live</span></li>
+      <li><a href="https://github.com/tianiste/um-calendar-backend-go" rel="noopener" target="_blank">um-calendar-backend-go</a> <span>v3</span></li>
+      <li><a href="https://github.com/tianiste/um-calendar-backend" rel="noopener" target="_blank">um-calendar-backend</a> <span>v2</span></li>
+      <li><a href="https://github.com/tianiste/um-calendar-viewer" rel="noopener" target="_blank">um-calendar-viewer</a> <span>v1</span></li>
+      <li><a href="https://github.com/tianiste/um-calendar-frontend" rel="noopener" target="_blank">um-calendar-frontend</a> <span data-i18n="case.app">the app</span></li>
+    </ul>
+    <div class="hero-actions">
+      <a class="btn" href="https://umcalendar.com" rel="noopener" target="_blank" data-i18n="case.open">Open UM Calendar</a>
+      <a class="btn btn-ghost" href="../#contact" data-i18n="case.contact">Get in touch</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>© 2026 Tian Istenič</p>
+</footer>
+
+<script type="module" src="../js/i18n.js"></script>
+<script type="module" src="../js/case.js"></script>
+</body>
+</html>
