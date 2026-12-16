@@ -3,7 +3,7 @@ import { getLang } from './i18n.js';
 // From Tian's LinkedIn. Newest first, like `git log`.
 const ENTRIES = [
   {
-    when: { en: '2026', sl: '2026' },
+    when: { en: 'Nov 2026', sl: 'nov. 2026' },
     role: { en: 'AdaHack: zDoma', sl: 'AdaHack: zDoma' },
     org: { en: 'Team of four, health-tech challenge from IXTLAN TEAM', sl: 'Ekipa štirih, zdravstveni izziv podjetja IXTLAN TEAM' },
     points: {
