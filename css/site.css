@@ -24,7 +24,7 @@ a { color: inherit; }
 .lang button { font: inherit; font-size: 12px; background: none; color: var(--ink-2); border: 0; padding: 5px 9px; min-height: 32px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--go); color: var(--go-ink); }
 
-.stage { height: 220vh; position: relative; }
+.stage { height: 170vh; position: relative; }
 /* no 3D (failed, or waiting for a tap on a slow connection): nothing to scroll through */
 .scene-failed .stage, .scene-wait .stage { height: auto; }
 .sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }

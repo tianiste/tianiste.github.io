@@ -23,7 +23,6 @@ const GROUPS = [
     { label: 'Supabase', q: ['supabase'] },
     { label: 'Vercel', q: ['vercel'] },
     { label: 'SQLite', q: ['sqlite'] },
-    { label: 'MongoDB' },
   ] },
   { key: 'skills.languages', tier: 'mid', items: [
     { label: 'TypeScript', q: ['typescript'] },
@@ -32,7 +31,6 @@ const GROUPS = [
     { label: 'Python', q: ['python'] },
     { label: 'Rust', q: ['rust'] },
     { label: 'ASP.NET Core', q: ['asp.net core'] },
-    { label: 'Spring Boot' },
   ] },
   { key: 'skills.systems', tier: 'mid', items: [
     { label: 'Modbus' }, { label: 'IEC-104' },
@@ -42,7 +40,7 @@ const GROUPS = [
   { key: 'skills.frontend', tier: 'low', items: [
     { label: 'React', q: ['react'] }, { label: 'Next.js', q: ['next.js'] }, { label: 'Vue', q: ['vue'] },
     { label: 'Astro', q: ['astro'] }, { label: 'Tailwind CSS', q: ['tailwind css'] }, { label: 'PWAs', q: ['pwa'] },
-    { label: 'Tauri', q: ['tauri 2'] }, { label: 'Three.js' },
+    { label: 'Tauri', q: ['tauri 2'] },
   ] },
   { key: 'skills.tools', tier: 'low', items: [{ label: 'Neovim' }, { label: 'Git' }, { label: 'Claude Code' }] },
 ];
