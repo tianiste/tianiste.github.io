@@ -290,6 +290,7 @@ function init(root) {
   const list = root.querySelector('.picker-list');
   const count = root.querySelector('.picker-count');
   const preview = root.querySelector('.picker-preview');
+  const actions = root.querySelector('.picker-actions');
   const stacked = matchMedia('(max-width: 860px)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let shown = PROJECTS.slice();
@@ -315,6 +316,7 @@ function init(root) {
       li.textContent = t('work.empty').replace('{q}', q);
       list.append(li);
       preview.replaceChildren();
+      actions.replaceChildren();
       return;
     }
     let lastGroup = null;
@@ -386,8 +388,9 @@ function init(root) {
     if (p.live) { const a = el('a', 'btn', t(p.cta === 'watch' ? 'work.watch' : 'work.live')); a.href = p.live; a.rel = 'noopener'; a.target = '_blank'; links.append(a); }
     if (p.code) { const a = el('a', 'link', t('work.code')); a.href = p.code; a.rel = 'noopener'; a.target = '_blank'; links.append(a); }
     else links.append(el('span', 'pv-private', t('work.private')));
-    frag.append(links);
     preview.replaceChildren(frag);
+    preview.scrollTop = 0;
+    actions.replaceChildren(links);
   }
 
   input.addEventListener('input', () => { active = 0; renderList(); });
