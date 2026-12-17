@@ -25,8 +25,8 @@ a { color: inherit; }
 .lang button[aria-pressed="true"] { background: var(--go); color: var(--go-ink); }
 
 .stage { height: 170vh; position: relative; }
-/* no 3D (failed, or waiting for a tap on a slow connection): nothing to scroll through */
-.scene-failed .stage, .scene-wait .stage { height: auto; }
+/* waiting for a tap on a slow connection: nothing to scroll through */
+.scene-wait .stage { height: auto; }
 .sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 #scene:active { cursor: grabbing; }
@@ -196,7 +196,9 @@ h1 { font-size: clamp(40px, 5.4vw, 76px); line-height: .98; font-weight: 500; le
 .poster img { object-fit: cover; }
 #scene { opacity: 0; transition: opacity .6s ease; }
 .scene-ready #scene { opacity: 1; }
-.scene-ready .poster { visibility: hidden; transition: visibility 0s .6s; }
+.poster canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-flat #scene { display: none; }
+.scene-ready .poster { visibility: hidden; transition: visibility 0s 1.2s; }
 .stage .hint { opacity: 0; transition: opacity .6s; }
 .scene-ready .stage .hint { opacity: 1; }
 .load-3d { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font: inherit; font-family: var(--mono); font-size: 13px; color: var(--ink); background: rgba(12, 20, 27, .8); border: 1px solid #2d3d48; border-radius: 8px; min-height: 44px; padding: 0 16px; cursor: pointer; }

@@ -1,13 +1,11 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { OrbitControls } from '../vendor/three/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from '../vendor/three/geometries/RoundedBoxGeometry.js';
+import { FBXLoader } from '../vendor/three/loaders/FBXLoader.js';
 import { Nvim } from './nvim.js';
+import { createPC } from './pc.js';
+import './shading.js';
+import { createPost, createCanvasScreen } from './post.js';
 
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,25 +13,45 @@ const canvas = document.getElementById('scene');
 
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, powerPreference: 'high-performance' });
 } catch (e) {
   canvas.remove();
-  throw e;
+  throw e; // boot.js shows the pictures instead
 }
 // phones: fewer pixels, cheaper shadows
 const small = matchMedia('(max-width: 759px), (pointer: coarse)').matches;
-renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+const sharp = Math.min(devicePixelRatio, small ? 1.5 : 2);
+renderer.setPixelRatio(sharp);
+renderer.debug.checkShaderErrors = false; // each check stalls the page until the driver answers; turn on when editing shaders
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+// nothing that casts a visible shadow moves, so shadows are drawn once and again when a model arrives
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.2;
+
+// let the page respond between heavy steps
+const breathe = () => new Promise((done) => setTimeout(done));
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0C141B');
 scene.fog = new THREE.Fog('#0C141B', 7, 16);
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.25;
+// what glossy things reflect: a dark room with a tall window front left and the warm lamp
+{
+  const room = new THREE.Scene();
+  const glow = (geo, color, power, x, y, z) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 0.4, 0); room.add(m);
+  };
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 8), new THREE.MeshBasicMaterial({ color: '#18212b', side: THREE.BackSide }));
+  shell.position.y = 1.5; room.add(shell);
+  for (const x of [-2.75, -1.85]) glow(new THREE.PlaneGeometry(0.8, 2.2), '#a9c4e6', 5, x, 1.6, 2.6 + (x + 2.75) * 0.6);
+  glow(new THREE.PlaneGeometry(0.5, 0.5), '#ffbe78', 7, -1.6, 0.9, -0.4);
+  scene.environment = pmrem.fromScene(room, 0.02).texture;
+  scene.environmentIntensity = 3.2;
+}
 
 const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 50);
 
@@ -68,14 +86,44 @@ const box = (w, h, d, m, r = 0.01) => {
 const world = new THREE.Group();
 scene.add(world);
 
+// the dark line where an object meets the desk, which shadow maps are too coarse to catch
+const contactTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.shadowColor = '#000'; g.shadowBlur = 26; g.shadowOffsetX = 200;
+  for (let i = 0; i < 2; i++) g.fillRect(32 - 200, 32, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+function grounded(parent, w, d, { x = 0, y = 0.0015, z = 0, dark = 0.7 } = {}) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 2, d * 2), new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, opacity: dark, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z);
+  parent.add(m);
+}
+
 // floor
 const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), M.floor);
 floor.rotation.x = -Math.PI / 2; floor.position.y = -0.76; floor.receiveShadow = true;
+floor.renderOrder = 2; // drawn after the things in front of it, so hidden parts cost nothing
 world.add(floor);
 
 // ---------- desk ----------
+{
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 1024, 512);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 900; i++) {
+    const y = rnd() * 512, a = rnd() * 6, p = rnd() * 6;
+    g.strokeStyle = `rgba(${rnd() > 0.5 ? '255,255,255' : '60,60,60'},${0.04 + rnd() * 0.12})`; g.lineWidth = 0.5 + rnd() * 1.6;
+    const x0 = rnd() * 1024, len = 200 + rnd() * 800;
+    g.beginPath(); for (let x = x0; x < x0 + len; x += 24) g.lineTo(x, y + Math.sin(x / 170 + p) * a); g.stroke();
+  }
+  const grain = new THREE.CanvasTexture(c); grain.anisotropy = 8;
+  const tint = grain.clone(); tint.colorSpace = THREE.SRGBColorSpace;
+  M.desk.map = tint; M.desk.roughnessMap = grain;
+}
 const desk = box(3.0, 0.06, 1.3, M.desk, 0.02);
-desk.position.y = -0.03;
+desk.position.y = -0.03; desk.renderOrder = 1;
 world.add(desk);
 for (const x of [-1.38, 1.38]) for (const z of [-0.55, 0.55]) {
   const leg = box(0.05, 0.72, 0.05, M.metal, 0.01);
@@ -88,9 +136,7 @@ world.add(deskMat);
 
 // ---------- monitor ----------
 const nvim = new Nvim();
-const screenTex = new THREE.CanvasTexture(nvim.canvas);
-screenTex.colorSpace = THREE.SRGBColorSpace;
-screenTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const nvimScreen = createCanvasScreen(renderer, nvim.canvas);
 
 const monitor = new THREE.Group();
 monitor.position.set(-0.1, 0, -0.32);
@@ -102,7 +148,7 @@ monitor.add(bezel);
 const back = box(0.5, 0.32, 0.05, M.black, 0.03);
 back.position.set(0, 0.58, -0.035);
 monitor.add(back);
-const screen = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: nvimScreen.texture, toneMapped: false }));
 screen.position.set(0, 0.61, 0.0181);
 monitor.add(screen);
 const neck = box(0.06, 0.36, 0.03, M.metal, 0.01);
@@ -111,11 +157,17 @@ monitor.add(neck);
 const foot = box(0.34, 0.012, 0.22, M.metal, 0.006);
 foot.position.set(0, 0.006, -0.03);
 monitor.add(foot);
+grounded(monitor, 0.34, 0.22, { z: -0.03 });
 
-// soft glow the screen casts onto the desk
-const screenLight = new THREE.PointLight('#7f9cff', 2.2, 2.2, 2);
-screenLight.position.set(-0.1, 0.55, 0.05);
-world.add(screenLight);
+// the screen only lights what is in front of it
+const screenLight = new THREE.SpotLight('#9db2e6', 6, 3, 1.25, 1, 2);
+screenLight.position.set(-0.1, 0.62, -0.27);
+screenLight.target.position.set(-0.1, 0.1, 0.7);
+screenLight.castShadow = !small;
+screenLight.shadow.mapSize.set(1024, 1024);
+screenLight.shadow.camera.near = 0.05;
+screenLight.shadow.bias = -0.0006; screenLight.shadow.normalBias = 0.012; screenLight.shadow.radius = 5;
+world.add(screenLight, screenLight.target);
 
 const rgbMats = [];
 const rgbMat = () => { const m = new THREE.MeshStandardMaterial({ color: '#000', emissive: '#00ADD8', emissiveIntensity: 2.2 }); rgbMats.push(m); return m; };
@@ -129,6 +181,7 @@ const KB_W = 18.25 * U + 0.03, KB_D = 6.5 * U + 0.03;
 const kbBase = box(KB_W, 0.026, KB_D, mat('#0e0f11', 0.45, 0.5), 0.008);
 kbBase.position.y = 0.013;
 kb.add(kbBase);
+grounded(kb, KB_W, KB_D);
 
 // rainbow wave under the keys
 const glowCanvas = document.createElement('canvas');
@@ -194,6 +247,7 @@ const mouse = new THREE.Group();
 mouse.position.set(0.36, 0.006, 0.36);
 mouse.rotation.y = -0.12;
 world.add(mouse);
+grounded(mouse, 0.09, 0.18);
 fbx.load('models/g502.fbx', (obj) => {
   const box3 = new THREE.Box3().setFromObject(obj);
   const size = box3.getSize(new THREE.Vector3());
@@ -210,159 +264,17 @@ fbx.load('models/g502.fbx', (obj) => {
     const pick = (m) => (m.name === 'Material.003' ? metal : m.name === 'Material.001' ? matte : shell);
     o.material = Array.isArray(o.material) ? o.material.map(pick) : pick(o.material);
   });
-  mouse.add(obj);
+  mouse.add(obj); renderer.shadowMap.needsUpdate = true;
 });
 
-// ---------- PC tower: mid-tower, tempered glass side facing the monitor ----------
-const tower = new THREE.Group();
+// ---------- PC tower: glass side facing the monitor, angled a little toward the room ----------
+await breathe();
+const { tower, fans, rgbParts, caseLight, caseSpill } = createPC({ small, rgbMat, envMap: scene.environment });
+await breathe();
 tower.position.set(1.02, 0, -0.16);
-tower.rotation.y = 0.45; // glass (local -x) faces the monitor, angled a little toward the room
+tower.rotation.y = 0.45;
 world.add(tower);
-const TW = 0.42, TH = 0.9, TD = 0.84, FOOT = 0.02;
-const steel = mat('#121417', 0.42, 0.65);
-const steelIn = mat('#0d0f11', 0.7, 0.4);
-const pcb = mat('#0a0c0e', 0.75, 0.2);
-const heatsink = mat('#3a3f45', 0.35, 0.9);
-const rubber = mat('#08090a', 0.9);
-const T = (mesh, x, y, z, parent = tower) => { mesh.position.set(x, y, z); parent.add(mesh); return mesh; };
-const Y0 = FOOT; // case floor
-
-// feet
-for (const x of [-TW / 2 + 0.05, TW / 2 - 0.05]) for (const z of [-TD / 2 + 0.08, TD / 2 - 0.08]) {
-  const f = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, FOOT, 16), rubber);
-  T(f, x, FOOT / 2, z);
-}
-// solid steel side (behind the motherboard), top, bottom, back
-T(box(0.008, TH, TD, steel, 0.006), TW / 2, Y0 + TH / 2, 0);
-T(box(TW, 0.008, TD, steel, 0.004), 0, Y0 + 0.004, 0);
-T(box(TW, 0.01, TD, steel, 0.004), 0, Y0 + TH - 0.005, 0);
-T(box(TW, TH, 0.008, steelIn, 0.004), 0, Y0 + TH / 2, -TD / 2 + 0.004);
-// thin aluminium frame edges on the glass side
-for (const y of [Y0 + 0.006, Y0 + TH - 0.006]) T(box(0.012, 0.012, TD, heatsink, 0.003), -TW / 2 + 0.006, y, 0);
-T(box(0.012, TH, 0.012, heatsink, 0.003), -TW / 2 + 0.006, Y0 + TH / 2, -TD / 2 + 0.006);
-
-// front panel: perforated mesh so the intake fans glow through
-function meshTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = '#000';
-  for (let y = 0; y < 256; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < 256; x += 8) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 14);
-  return t;
-}
-const frontMesh = new THREE.Mesh(new THREE.PlaneGeometry(TW - 0.03, TH - 0.03), new THREE.MeshStandardMaterial({ color: '#16191c', roughness: 0.6, metalness: 0.5, alphaMap: meshTexture(), alphaTest: 0.5, side: THREE.DoubleSide }));
-T(frontMesh, 0, Y0 + TH / 2, TD / 2 + 0.004);
-for (const x of [-TW / 2 + 0.008, TW / 2 - 0.008]) T(box(0.016, TH, 0.02, steel, 0.004), x, Y0 + TH / 2, TD / 2);
-for (const y of [Y0 + 0.008, Y0 + TH - 0.008]) T(box(TW, 0.016, 0.02, steel, 0.004), 0, y, TD / 2);
-// power button + front I/O on top edge
-const pwr = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.004, 20), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }));
-T(pwr, 0.12, Y0 + TH + 0.002, TD / 2 - 0.05);
-for (let i = 0; i < 2; i++) T(box(0.014, 0.004, 0.006, rubber, 0), 0.06 - i * 0.025, Y0 + TH + 0.001, TD / 2 - 0.05);
-
-// tempered glass with the dark silk-screen border real panels have
-const glassMat = new THREE.MeshPhysicalMaterial({ color: '#8fa2b0', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.14, envMapIntensity: 2.5, clearcoat: 1, side: THREE.DoubleSide });
-const glass = new THREE.Mesh(new THREE.PlaneGeometry(TD - 0.012, TH - 0.012), glassMat);
-glass.rotation.y = -Math.PI / 2;
-T(glass, -TW / 2 - 0.002, Y0 + TH / 2, 0);
-const border = mat('#050607', 0.3, 0.2);
-for (const [w, h, y, z] of [[TD, 0.03, Y0 + TH - 0.02, 0], [TD, 0.03, Y0 + 0.02, 0], [0.03, TH, Y0 + TH / 2, TD / 2 - 0.02], [0.03, TH, Y0 + TH / 2, -TD / 2 + 0.02]]) {
-  T(box(0.002, h, w, border, 0), -TW / 2 - 0.001, y, z);
-}
-
-// motherboard on the far wall
-const board = T(box(0.006, 0.6, 0.5, pcb, 0.002), TW / 2 - 0.03, Y0 + 0.5, -0.12);
-// VRM heatsinks and chipset cover
-T(box(0.03, 0.12, 0.035, heatsink, 0.004), TW / 2 - 0.05, Y0 + 0.72, -0.27);
-T(box(0.03, 0.035, 0.16, heatsink, 0.004), TW / 2 - 0.05, Y0 + 0.79, -0.15);
-T(box(0.012, 0.18, 0.12, mat('#1b1e22', 0.4, 0.7), 0.004), TW / 2 - 0.04, Y0 + 0.3, 0.02);
-// I/O shroud
-T(box(0.045, 0.16, 0.05, mat('#1b1e22', 0.4, 0.7), 0.004), TW / 2 - 0.055, Y0 + 0.72, -0.37);
-
-// tower air cooler: fin stack + heatpipes + fan
-const cooler = new THREE.Group();
-cooler.position.set(TW / 2 - 0.12, Y0 + 0.62, -0.17);
-tower.add(cooler);
-const fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.15, 0.0015), heatsink, 26);
-for (let i = 0; i < 26; i++) { dummy.position.set(0, 0, -0.04 + i * 0.0032); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); fins.setMatrixAt(i, dummy.matrix); }
-cooler.add(fins);
-T(box(0.144, 0.012, 0.09, mat('#c9ccd0', 0.25, 0.9), 0.004), 0, 0.08, 0.002, cooler);
-const copper = mat('#b8733f', 0.3, 0.9);
-for (let i = 0; i < 4; i++) T(new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 10), copper), 0.04 - i * 0.012, -0.02, -0.048, cooler);
-
-const rgbParts = [];
-function fan(parent, x, y, z, rot, size = 0.12) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z); g.rotation.set(rot[0], rot[1], rot[2]);
-  const frame = box(size, size, 0.025, mat('#111316', 0.6, 0.2), 0.008);
-  g.add(frame);
-  const hole = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.46, size * 0.46, 0.026, 40), mat('#050607', 0.9));
-  hole.rotation.x = Math.PI / 2; g.add(hole);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(size * 0.46, 0.004, 8, 48), rgbMat());
-  ring.position.z = 0.014; g.add(ring);
-  const ring2 = ring.clone(); ring2.position.z = -0.014; g.add(ring2);
-  const blades = new THREE.Group();
-  const bladeMat = new THREE.MeshStandardMaterial({ color: '#dfe7ef', roughness: 0.3, transparent: true, opacity: 0.55, emissive: '#00ADD8', emissiveIntensity: 0.25 });
-  rgbParts.push(bladeMat);
-  for (let b = 0; b < 9; b++) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(size * 0.36, size * 0.12, 0.002), bladeMat);
-    blade.position.x = size * 0.22; blade.rotation.x = 0.5;
-    const pivot = new THREE.Group(); pivot.rotation.z = (b / 9) * Math.PI * 2; pivot.add(blade);
-    blades.add(pivot);
-  }
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.15, size * 0.15, 0.02, 24), mat('#15181b', 0.5));
-  hub.rotation.x = Math.PI / 2; blades.add(hub);
-  g.add(blades);
-  fans.push(blades);
-  parent.add(g);
-  return g;
-}
-const fans = [];
-fan(cooler, 0, 0, 0.055, [0, 0, 0], 0.13);                 // cooler fan
-for (const y of [0.3, 0.48, 0.66]) fan(tower, 0, Y0 + y + 0.02, TD / 2 - 0.035, [0, 0, 0]); // front intakes
-fan(tower, 0.02, Y0 + 0.7, -TD / 2 + 0.03, [0, 0, 0]);    // rear exhaust
-for (const z of [-0.2, -0.06]) fan(tower, 0.01, Y0 + TH - 0.03, z, [Math.PI / 2, 0, 0]); // top exhaust
-
-// RAM: four sticks with diffused RGB tops
-for (let i = 0; i < 4; i++) {
-  const z = -0.05 + i * 0.016;
-  T(box(0.034, 0.13, 0.007, mat('#15181b', 0.45, 0.6), 0.002), TW / 2 - 0.05, Y0 + 0.62, z);
-  const ramGlow = rgbMat(); ramGlow.emissiveIntensity = 0.7;
-  T(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.014, 0.0075), ramGlow), TW / 2 - 0.05, Y0 + 0.69, z);
-}
-
-// graphics card: long shroud, backplate up, lit edge facing the glass
-const gpu = new THREE.Group();
-gpu.position.set(TW / 2 - 0.1, Y0 + 0.36, 0.01);
-tower.add(gpu);
-T(box(0.14, 0.055, 0.52, mat('#1a1d21', 0.35, 0.7), 0.01), 0, 0, 0, gpu);
-T(box(0.14, 0.004, 0.52, mat('#2a2e33', 0.3, 0.85), 0.002), 0, 0.03, 0, gpu);   // backplate
-T(new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.012, 0.36), rgbMat()), -0.071, 0.01, 0.02, gpu); // light bar
-const logoBar = T(box(0.002, 0.02, 0.09, mat('#c9ccd0', 0.3, 0.9), 0), -0.071, -0.012, -0.16, gpu);
-// GPU fans underneath (seen from the side as dark discs)
-for (const z of [-0.16, 0, 0.16]) {
-  const d = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.004, 32), mat('#0b0c0e', 0.6));
-  T(d, 0, -0.03, z, gpu);
-}
-// PCIe bracket
-T(box(0.01, 0.14, 0.04, mat('#9ca2a8', 0.3, 0.9), 0.002), 0.02, 0.02, -0.29, gpu);
-
-// PSU shroud with a small cut-out and badge
-T(box(TW - 0.012, 0.15, TD - 0.03, steelIn, 0.006), 0, Y0 + 0.08, 0);
-T(box(0.002, 0.03, 0.1, mat('#c9ccd0', 0.3, 0.9), 0), -TW / 2 + 0.01, Y0 + 0.08, 0.2);
-
-// sleeved cables: 24-pin and GPU power
-const cableMat = mat('#16181b', 0.85);
-const tube = (pts, r) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 24, r, 10), cableMat);
-T(tube([[TW / 2 - 0.035, Y0 + 0.16, 0.14], [TW / 2 - 0.07, Y0 + 0.26, 0.16], [TW / 2 - 0.05, Y0 + 0.5, 0.17], [TW / 2 - 0.04, Y0 + 0.58, 0.14]], 0.012), 0, 0, 0);
-T(tube([[TW / 2 - 0.035, Y0 + 0.16, -0.05], [TW / 2 - 0.09, Y0 + 0.24, -0.02], [TW / 2 - 0.12, Y0 + 0.36, 0.2]], 0.008), 0, 0, 0);
-
-// soft light inside the case
-const caseLight = new THREE.PointLight('#00ADD8', 1.4, 0.9, 2);
-caseLight.position.set(-0.05, Y0 + 0.5, 0.05);
-tower.add(caseLight);
-const stripMat = rgbMat();
-T(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.004, TD - 0.1), stripMat), -TW / 2 + 0.02, Y0 + TH - 0.02, 0);
+grounded(tower, 0.42, 0.84, { dark: 0.85 });
 
 // ---------- props ----------
 // energy drink: can model wrapped in a Full Throttle Zero Sugar label
@@ -417,10 +329,12 @@ const drink = new THREE.Group();
 drink.position.set(0.66, 0, 0.02);
 drink.rotation.y = 0.44;
 world.add(drink);
-const labelMat = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.35, emissive: '#ffffff', emissiveIntensity: 0.22 });
-const setLabel = () => { const t = canLabel(); labelMat.map = t; labelMat.emissiveMap = t; labelMat.needsUpdate = true; };
+// printed aluminium, lit only by the room; the grey tint keeps the ink from outshining the desk
+const labelMat = new THREE.MeshStandardMaterial({ color: '#b8b8b8', roughness: 0.24, metalness: 0.75 });
+const setLabel = () => { const t = canLabel(); labelMat.map = t; labelMat.needsUpdate = true; };
 setLabel();
 document.fonts.ready.then(setLabel);
+grounded(drink, 0.062, 0.062);
 const lidTex = new THREE.TextureLoader().load('models/textures/can-top.jpg');
 lidTex.colorSpace = THREE.SRGBColorSpace;
 fbx.load('models/monster-can.fbx', (obj) => {
@@ -428,14 +342,14 @@ fbx.load('models/monster-can.fbx', (obj) => {
   const s = 0.17 / b3.getSize(new THREE.Vector3()).y;
   obj.scale.setScalar(s);
   obj.position.y = -b3.min.y * s;
-  const alu = mat('#c4c9cf', 0.22, 0.95);
-  const lid = new THREE.MeshStandardMaterial({ map: lidTex, roughness: 0.25, metalness: 0.85 });
+  const alu = mat('#c4c9cf', 0.28, 0.95);
+  const lid = new THREE.MeshStandardMaterial({ map: lidTex, roughness: 0.3, metalness: 0.85 });
   obj.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = true;
     o.material = [alu, labelMat, lid];
   });
-  drink.add(obj);
+  drink.add(obj); renderer.shadowMap.needsUpdate = true;
 });
 
 // over-ear headphones, matte black, resting on the desk
@@ -451,6 +365,7 @@ const SPAN = 0.085;
 for (const side of [-1, 1]) {
   const cup = new THREE.Group();
   cup.position.set(side * SPAN, 0, 0);
+  grounded(cup, 0.08, 0.1);
   phones.add(cup);
   const cushion = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.012, 14, 40), hpCushion);
   cushion.rotation.x = Math.PI / 2; cushion.scale.set(1, 1.28, 1); cushion.position.y = 0.012;
@@ -481,37 +396,35 @@ world.add(lamp);
 const lb = box(0.16, 0.02, 0.16, M.black, 0.02); lb.position.y = 0.01; lamp.add(lb);
 const arm1 = box(0.02, 0.5, 0.02, M.black, 0.008); arm1.position.set(0, 0.26, 0); arm1.rotation.z = -0.25; lamp.add(arm1);
 const arm2 = box(0.02, 0.4, 0.02, M.black, 0.008); arm2.position.set(0.2, 0.58, 0); arm2.rotation.z = -1.25; lamp.add(arm2);
-const shade = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.12, 24, 1, true), mat('#15191d', 0.5, 0.4, { side: THREE.DoubleSide }));
+const shadeGeo = new THREE.ConeGeometry(0.08, 0.12, 32, 1, true);
+const shade = new THREE.Mesh(shadeGeo, mat('#15191d', 0.5, 0.4));
+shade.add(new THREE.Mesh(shadeGeo, mat('#e8dcc8', 0.6, 0, { side: THREE.BackSide, emissive: '#ffb163', emissiveIntensity: 1.6 })));
 shade.position.set(0.4, 0.62, 0.05); shade.rotation.z = 0.5; lamp.add(shade);
-const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.025, 16, 16), new THREE.MeshBasicMaterial({ color: '#ffd9a0' }));
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.025, 16, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd9a0').multiplyScalar(5) }));
 bulb.position.set(0.39, 0.58, 0.05); lamp.add(bulb);
-const lampLight = new THREE.SpotLight('#ffcf8a', 9, 3.2, 0.9, 0.6, 1.6);
+grounded(lamp, 0.16, 0.16);
+const lampLight = new THREE.SpotLight('#ffc27d', 11, 3.2, 1.0, 1, 2);
 lampLight.position.set(-0.72, 0.58, -0.25);
 lampLight.target.position.set(-0.5, 0, 0.2);
 lampLight.castShadow = true;
 lampLight.shadow.mapSize.set(1024, 1024);
-lampLight.shadow.bias = -0.0004;
+lampLight.shadow.bias = -0.0004; lampLight.shadow.normalBias = 0.012; lampLight.shadow.radius = 4;
 world.add(lampLight, lampLight.target);
 
 // ---------- lights ----------
-scene.add(new THREE.HemisphereLight('#4a6a85', '#0a0e12', 0.55));
-const key = new THREE.DirectionalLight('#c8d8ff', 0.9);
-key.position.set(2.5, 4, 3);
+scene.add(new THREE.HemisphereLight('#4a6a85', '#0a0e12', 0.25));
+// evening light from the same window the reflections show
+const key = new THREE.DirectionalLight('#b4c8e8', 3.6);
+key.position.set(-1.6, 2.9, 3.6);
 key.castShadow = true;
 key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2, bottom: -1.5 });
-key.shadow.bias = -0.0003;
+Object.assign(key.shadow.camera, { left: -4, right: 4, top: 3, bottom: -3 });
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02; key.shadow.radius = 5;
 scene.add(key);
-const rim = new THREE.DirectionalLight('#00ADD8', 0.6);
-rim.position.set(-3, 2, -3);
-scene.add(rim);
 
 // ---------- post ----------
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.45, 0.5, 0.82);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
+const post = createPost(renderer, { strength: 0.3, radius: 0.5, threshold: 1 });
+const renderFrame = () => post.render(scene, camera);
 
 // ---------- camera + controls ----------
 const controls = new OrbitControls(camera, canvas);
@@ -536,11 +449,12 @@ function layout() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   // phones fire resize whenever the address bar slides in or out; the canvas
   // (100svh) keeps its size, so skip the costly render-target rebuild
-  const same = w === layout.w && h === layout.h;
-  layout.w = w; layout.h = h;
+  const ratio = renderer.getPixelRatio();
+  const same = w === layout.w && h === layout.h && ratio === layout.ratio;
+  layout.w = w; layout.h = h; layout.ratio = ratio;
   if (!same) {
     renderer.setSize(w, h, false);
-    composer.setSize(w, h);
+    post.setSize(canvas.width, canvas.height);
   }
   camera.aspect = w / h;
   mobile = w < 760;
@@ -591,11 +505,65 @@ const tmpTarget = new THREE.Vector3();
 // ---------- loop ----------
 const clock = new THREE.Clock();
 let fontsReady = false;
-document.fonts.load('22px "JetBrains Mono"').then(() => { fontsReady = true; nvim.dirty = true; });
+const showCode = () => { fontsReady = true; nvim.dirty = true; };
+document.fonts.load('22px "JetBrains Mono"').then(showCode, showCode);
 if (reduceMotion) nvim.typed = nvim.target;
 
+// stop completely while the desk is scrolled out of view
+let onScreen = true, running = true;
+new IntersectionObserver(([e]) => {
+  onScreen = e.isIntersecting;
+  if (onScreen && !running) { running = true; requestAnimationFrame(tick); }
+}).observe(stage);
+
+// Only on devices that can't keep up: lower the 3D resolution step by step until it runs smoothly.
+// If a step doesn't help (a 30 Hz screen, a busy processor) it is undone and left alone.
+// If the desk is still a slideshow after that, stop it and let boot.js show the pictures.
+const pace = { scale: 1, times: [], spent: 0, before: 0, done: false, crawl: 0, stalled: 0, stalls: 0 };
+let stopped = false;
+function giveUp() {
+  if (stopped) return;
+  stopped = true;
+  canvas.remove();
+  controls.dispose();
+  renderer.dispose();
+  renderer.forceContextLoss();
+  document.dispatchEvent(new Event('scene-failed'));
+}
+canvas.addEventListener('webglcontextlost', giveUp);
+
+function keepPace(ms) {
+  // one long gap is a hidden tab or a hiccup; several in a row are a computer that can't cope
+  if (ms > 250) {
+    pace.stalled += ms;
+    if (++pace.stalls >= 4 && pace.stalled > 3000) giveUp();
+    return;
+  }
+  pace.stalled = pace.stalls = 0;
+  if (tick.frames < 30 && clock.elapsedTime < 2) return; // loading is still settling
+  pace.times.push(ms); pace.spent += ms;
+  if (pace.times.length < 31 && (pace.spent < 700 || pace.times.length < 9)) return;
+  const typical = pace.times.sort((a, b) => a - b)[pace.times.length >> 1];
+  pace.times = []; pace.spent = 0;
+  pace.crawl = pace.done && typical > 50 ? pace.crawl + 1 : 0;
+  if (pace.crawl > 1) return giveUp();
+  if (pace.done) return;
+  const set = (scale) => { pace.scale = scale; renderer.setPixelRatio(sharp * scale); layout(); };
+  if (pace.before && typical > pace.before * 0.93) { set(pace.last); pace.done = true; return; }
+  pace.before = 0;
+  if (typical <= 21) return;
+  const least = Math.min(1, 0.7 / sharp); // any lower would look blurry
+  if (pace.scale <= least) { pace.done = true; return; }
+  pace.before = typical; pace.last = pace.scale;
+  set(Math.max(least, pace.scale * Math.min(0.84, Math.max(0.6, Math.sqrt(17 / typical)))));
+}
+
 function tick() {
-  const raw = Math.min(clock.getDelta(), 0.5);
+  if (stopped) return;
+  if (!onScreen && tick.shown) { running = false; return; }
+  const delta = clock.getDelta();
+  if (tick.shown) { tick.frames = (tick.frames || 0) + 1; keepPace(delta * 1000); if (stopped) return; }
+  const raw = Math.min(delta, 0.5);
   const dt = Math.min(raw, 0.05);
   const t = clock.elapsedTime;
 
@@ -604,7 +572,7 @@ function tick() {
     for (let left = raw; left > 0; left -= 0.03) nvim.update(Math.min(left, 0.03));
   }
   if (fontsReady) {
-    if (nvim.draw()) screenTex.needsUpdate = true;
+    if (nvim.draw()) nvimScreen.update();
   }
 
   // keys spring back
@@ -615,10 +583,10 @@ function tick() {
 
   // fans + RGB
   if (!reduceMotion) for (const f of fans) f.rotation.z += dt * 9;
-  const hue = (t * 0.04) % 1;
+  const hue = (0.5 + t * 0.04) % 1; // starts on the colour in the still image
   rgbMats.forEach((m, i) => m.emissive.setHSL((hue + i * 0.015) % 1, 0.9, 0.5));
   rgbParts.forEach((m) => m.emissive.setHSL(hue, 0.9, 0.5));
-  caseLight.color.setHSL(hue, 0.9, 0.5);
+  caseLight.color.setHSL(hue, 0.5, 0.6); caseSpill.color.copy(caseLight.color);
 
   // camera
   const idle = t - lastInteract > 3 && !dragging;
@@ -648,16 +616,35 @@ function tick() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     camera.setViewOffset(w, h, mobile ? 0 : -w * 0.13 * (1 - p), mobile ? -h * 0.16 * (1 - p) : 0, w, h);
     camera.updateProjectionMatrix();
-    composer.render();
+    renderFrame();
     camera.position.copy(savedPos);
     camera.lookAt(controls.target);
   } else {
     layout.lastP !== 0 && layout();
     layout.lastP = 0;
-    composer.render();
+    renderFrame();
   }
   if (progress > 0) layout.lastP = progress;
-  if (!tick.shown) { tick.shown = true; requestAnimationFrame(() => document.documentElement.classList.add('scene-ready')); }
+  if (!tick.shown) {
+    if (!drewSomething()) return giveUp();
+    tick.shown = true; requestAnimationFrame(() => document.documentElement.classList.add('scene-ready'));
+  }
   requestAnimationFrame(tick);
 }
+// some old drivers accept everything and then show nothing; the night sky is never pure black
+function drewSomething() {
+  const gl = renderer.getContext(), px = new Uint8Array(4);
+  if (gl.isContextLost() || renderer.info.programs.some((p) => !gl.getProgramParameter(p.program, gl.LINK_STATUS))) return false;
+  gl.readPixels(canvas.width >> 1, canvas.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  return px[0] + px[1] + px[2] > 0;
+}
+// compile shaders in the background first, so the page never freezes while the desk loads
+renderer.setRenderTarget(post.target);
+const ready = [renderer.compileAsync(scene, camera), ...post.compile(camera)];
+renderer.setRenderTarget(null);
+await Promise.allSettled(ready);
+// send textures to the GPU one at a time for the same reason
+const textures = new Set();
+scene.traverse((o) => { for (const m of [o.material || []].flat()) for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture && v.image) textures.add(v); });
+for (const t of textures) { renderer.initTexture(t); await breathe(); }
 tick();
