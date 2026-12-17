@@ -233,12 +233,12 @@ export const PROJECTS = [
     en: {
       title: 'Gym Tracker',
       summary: "A free gym tracker that runs in your phone's browser and installs to the home screen like an app, on Android and iPhone.",
-      points: ['Saves every set as you type, on the phone first, so it works without a connection', 'Rest timer, last time\'s numbers one tap away, and new personal records after each workout', 'Weekly sets, a muscle body map, and an exercise search that forgives typos'],
+      points: ['Saves every set as you type, on the phone first, so it works without a connection', 'Rest timer, last time\'s numbers one tap away, and new personal records after each workout', 'Weekly sets, a muscle body map, and an exercise search that forgives typos', 'In use by 4 people, with about 40 workouts and 360 sets logged so far'],
     },
     sl: {
       title: 'Gym Tracker',
       summary: 'Brezplačen dnevnik treningov, ki teče v brskalniku na telefonu in se kot aplikacija namesti na začetni zaslon, na Androidu in iPhonu.',
-      points: ['Vsako serijo shrani sproti, najprej na telefon, zato deluje brez povezave', 'Časovnik počitka, številke od zadnjič z enim dotikom in novi osebni rekordi po vsakem treningu', 'Tedenske serije, zemljevid mišic in iskanje vaj, ki odpušča tipkarske napake'],
+      points: ['Vsako serijo shrani sproti, najprej na telefon, zato deluje brez povezave', 'Časovnik počitka, številke od zadnjič z enim dotikom in novi osebni rekordi po vsakem treningu', 'Tedenske serije, zemljevid mišic in iskanje vaj, ki odpušča tipkarske napake', 'Uporabljajo ga 4 ljudje, doslej pa je zabeleženih okoli 40 treningov in 360 serij'],
     },
   },
   {

@@ -24,6 +24,7 @@ const STRINGS = {
     'hero.body': 'I study at FOV Maribor, interned at NGEN, won Best use of APIs at Dragonhack, and run apps people actually use.',
     'hero.mail': 'Email me',
     'hero.cv': 'CV (PDF)',
+    'hero.cvHref': 'cv/tian-istenic-cv.pdf',
     'hero.load3d': 'Load the 3D desk',
     'hero.cta': 'See the work',
     'hero.hint': 'Drag to look around · scroll to sit down',
@@ -82,6 +83,7 @@ const STRINGS = {
     'hero.body': 'Študiram na FOV Maribor, opravil sem prakso pri NGEN, na Dragonhacku osvojil nagrado Best use of APIs in vzdržujem aplikacije, ki jih ljudje res uporabljajo.',
     'hero.mail': 'Piši mi',
     'hero.cv': 'Življenjepis (PDF)',
+    'hero.cvHref': 'cv/tian-istenic-zivljenjepis.pdf',
     'hero.load3d': 'Naloži 3D mizo',
     'hero.cta': 'Poglej projekte',
     'hero.hint': 'Povleci za razgled · drsi, da se usedeš',
@@ -126,6 +128,7 @@ function apply(lang) {
   document.documentElement.lang = current;
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll('[data-i18n-href]').forEach((el) => { el.setAttribute('href', t(el.dataset.i18nHref)); });
   document.querySelectorAll('[data-i18n-label]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === current)));
   try { localStorage.setItem('lang', current); } catch {}
