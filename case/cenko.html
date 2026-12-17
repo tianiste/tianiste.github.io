@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cenko case study: Tian Istenič</title>
+<meta name="description" content="How Tian Istenič built the deals scraper behind Cenko, from PDF catalogues in Go at Dragonhack 2026 to structured product data in Python.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0C141B">
+</head>
+<body class="case-page" data-title-en="Cenko case study: Tian Istenič" data-title-sl="Cenko, študija primera: Tian Istenič">
+<header class="nav">
+  <a class="brand" href="../#top">tian istenič</a>
+  <nav aria-label="Main">
+    <a href="../#work" data-i18n="nav.work">work</a>
+    <a href="../#experience" data-i18n="nav.exp">experience</a>
+    <a href="../#contact" data-i18n="nav.contact">contact</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="sl" aria-pressed="false">SL</button>
+    </div>
+  </nav>
+</header>
+
+<main class="case">
+  <a class="case-back" href="../#work" data-i18n="case.back">Back to projects</a>
+
+  <!-- ===================== ENGLISH ===================== -->
+  <article data-only-lang="en">
+    <header class="case-head">
+      <p class="case-kicker">Case study · <a href="https://cenko.app" rel="noopener" target="_blank">cenko.app</a></p>
+      <h1>Cenko: grocery deals, from PDFs to clean data</h1>
+      <p class="case-lede">Every grocery chain in Slovenia publishes its deals somewhere else and in its own format. Cenko puts them in one app, with shared shopping lists and receipt scanning. Our team built it at Dragonhack 2026, where it won Best use of APIs. My part was the scraper that collects the deals.</p>
+      <dl class="case-stats">
+        <div><dt>store chains I covered</dt><dd>5</dd></div>
+        <div><dt>versions: Go, then Python</dt><dd>2</dd></div>
+        <div><dt>largest PDF catalogue</dt><dd>82 MB</dd></div>
+      </dl>
+    </header>
+
+    <section>
+      <h2>What the scraper does</h2>
+      <p>It collects discounted products from each store, turns them into one common format, and writes them to the database the app reads. Across the two versions I covered Mercator, Spar, Lidl, Tuš and Tuš drogerija.</p>
+    </section>
+  </article>
+
+  <!-- ===================== SLOVENŠČINA ===================== -->
+  <article data-only-lang="sl" hidden>
+    <header class="case-head">
+      <p class="case-kicker">Študija primera · <a href="https://cenko.app" rel="noopener" target="_blank">cenko.app</a></p>
+      <h1>Cenko: akcije trgovin, od PDF-jev do urejenih podatkov</h1>
+      <p class="case-lede">Vsaka trgovska veriga v Sloveniji akcije objavlja drugje in v svoji obliki. Cenko jih zbere v eni aplikaciji, z deljenimi nakupovalnimi seznami in skeniranjem računov. Naša ekipa jo je naredila na Dragonhacku 2026, kjer je osvojila nagrado Best use of APIs. Moj del je bil zajemalnik, ki zbira akcije.</p>
+      <dl class="case-stats">
+        <div><dt>trgovskih verig sem pokril</dt><dd>5</dd></div>
+        <div><dt>različici: Go, nato Python</dt><dd>2</dd></div>
+        <div><dt>največji PDF katalog</dt><dd>82 MB</dd></div>
+      </dl>
+    </header>
+
+    <section>
+      <h2>Kaj dela zajemalnik</h2>
+      <p>Iz vsake trgovine pobere izdelke v akciji, jih pretvori v enotno obliko in zapiše v bazo, ki jo bere aplikacija. V obeh različicah skupaj sem pokril Mercator, Spar, Lidl, Tuš in Tuš drogerijo.</p>
+    </section>
+  </article>
+
+  <!-- shared diagram: labels are names, so one version serves both languages -->
+  <figure class="case-diagram" aria-labelledby="diagram-cap">
+    <svg viewBox="0 0 960 300" role="img" aria-labelledby="diagram-title">
+      <title id="diagram-title">Four store scripts run separately, their products are normalized to one format, deduplicated by a stable ID, written to Firestore and read by the Cenko app.</title>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5F717C"/></marker>
+      </defs>
+      <g font-family="JetBrains Mono, monospace" font-size="14" text-anchor="middle">
+        <rect x="10" y="20" width="160" height="50" rx="8" fill="#0f1a22" stroke="#2d3d48"/><text x="90" y="50" fill="#E9EEF1">Mercator</text>
+        <rect x="10" y="90" width="160" height="50" rx="8" fill="#0f1a22" stroke="#2d3d48"/><text x="90" y="120" fill="#E9EEF1">Spar</text>
+        <rect x="10" y="160" width="160" height="50" rx="8" fill="#0f1a22" stroke="#2d3d48"/><text x="90" y="190" fill="#E9EEF1">Lidl</text>
+        <rect x="10" y="230" width="160" height="50" rx="8" fill="#0f1a22" stroke="#2d3d48"/><text x="90" y="260" fill="#E9EEF1">Tuš drogerija</text>
+
+        <rect x="260" y="110" width="170" height="80" rx="8" fill="#0f1a22" stroke="#e3c78a"/><text x="345" y="145" fill="#e3c78a">normalize</text><text x="345" y="167" fill="#9AABB6" font-size="12">one product format</text>
+        <rect x="490" y="110" width="150" height="80" rx="8" fill="#0f1a22" stroke="#e3c78a"/><text x="565" y="145" fill="#e3c78a">dedupe</text><text x="565" y="167" fill="#9AABB6" font-size="12">stable ID</text>
+        <rect x="700" y="110" width="110" height="80" rx="8" fill="#0f1a22" stroke="#cf87e8"/><text x="755" y="145" fill="#cf87e8">Firestore</text><text x="755" y="167" fill="#5F717C" font-size="12">upsert</text>
+        <rect x="870" y="110" width="80" height="80" rx="8" fill="#0f1a22" stroke="#2d3d48"/><text x="910" y="155" fill="#E9EEF1">Cenko</text>
+      </g>
+      <g stroke="#5F717C" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+        <path d="M172 45 C 220 45, 215 130, 258 135"/>
+        <path d="M172 115 C 210 115, 220 145, 258 147"/>
+        <path d="M172 185 C 210 185, 220 157, 258 155"/>
+        <path d="M172 255 C 220 255, 215 170, 258 167"/>
+        <path d="M432 150 L 488 150"/>
+        <path d="M642 150 L 698 150"/>
+        <path d="M812 150 L 868 150"/>
+      </g>
+    </svg>
+    <figcaption id="diagram-cap"><span data-only-lang="en">My second version. Each store has its own script, so one that fails doesn't take the others down.</span><span data-only-lang="sl" hidden>Moja druga različica. Vsaka trgovina ima svojo skripto, zato napaka v eni ne ustavi ostalih.</span></figcaption>
+  </figure>
+
+  <article data-only-lang="en">
+    <section>
+      <h2>Two versions, and what changed</h2>
+      <ol class="log case-log">
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">18 Apr 2026</span></div>
+          <h3 class="log-role">v1: PDF catalogues in Go<span class="log-org">Built during the hackathon</span></h3>
+          <p>The Go program found the current catalogues of Spar, Mercator, Lidl and Tuš and downloaded the PDFs, with one goroutine per store. It kept an index of catalogues it had already seen, so it didn't download them again, and wrote each file under a temporary name first, so a broken download never looked like a finished one.</p>
+          <p>A Python step then pulled the text out of each PDF, and a prompt written by my teammates had Claude Haiku turn it into products and prices.</p>
+          <p class="case-why"><strong>The limits:</strong> text from a catalogue comes out scrambled, with names and prices on different lines. And a deal from a PDF had no picture of its own and no link to the product.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">21 Apr 2026</span></div>
+          <h3 class="log-role">v2: structured product data in Python<span class="log-org">Rewritten three days later</span></h3>
+          <p>Instead of reading PDFs, the new version used the structured product data behind the online shops of Mercator, Spar, Lidl and Tuš drogerija. No PDFs, and no language model guessing prices.</p>
+          <p>Every store describes a product differently, so each script converts its own data to the same shape: prices in cents, dates in UTC, the discount, a picture and a link back to the source. A product's ID is computed from the store and the store's own product code, so a daily run updates existing products instead of duplicating them.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">13 May 2026</span></div>
+          <h3 class="log-role">Making it hold up<span class="log-org">One store down is not all stores down</span></h3>
+          <p>At first, one failing store stopped the whole run. I changed it so the error is logged and the rest carry on. Each store also logs how many products it found and how long it took, which makes a quiet failure easy to spot.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Where it is today</h2>
+      <p>Cenko is live, and my teammates have taken the scraper further: they added Hofer and Eurospin and moved most stores to TypeScript on Cloudflare Workers.</p>
+    </section>
+
+    <section>
+      <h2>What I took from it</h2>
+      <ul class="log-points case-points">
+        <li><strong>Look for structured data first.</strong> Parsing PDFs worked for a demo. Product data made prices exact and added pictures and links.</li>
+        <li><strong>Make runs repeatable.</strong> With stable IDs, running the scraper twice is harmless.</li>
+        <li><strong>Expect one source to break.</strong> Shops change their sites without telling you, so each one has to be able to fail alone.</li>
+      </ul>
+    </section>
+  </article>
+
+  <article data-only-lang="sl" hidden>
+    <section>
+      <h2>Dve različici in kaj se je spremenilo</h2>
+      <ol class="log case-log">
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">18. apr. 2026</span></div>
+          <h3 class="log-role">v1: PDF katalogi v Go<span class="log-org">Narejeno med hackathonom</span></h3>
+          <p>Program v Go je poiskal aktualne kataloge Spara, Mercatorja, Lidla in Tuša ter prenesel PDF-je, za vsako trgovino v svoji gorutini. Vodil je seznam že videnih katalogov, da jih ni prenašal znova, vsako datoteko pa je najprej zapisal pod začasnim imenom, da prekinjen prenos nikoli ni bil videti kot končan.</p>
+          <p>Nato je korak v Pythonu iz PDF-jev izluščil besedilo, Claude Haiku pa ga je po navodilih, ki so jih napisali soekipniki, pretvoril v izdelke in cene.</p>
+          <p class="case-why"><strong>Omejitve:</strong> besedilo iz kataloga je premešano, imena in cene so v različnih vrsticah. Akcija iz PDF-ja tudi ni imela svoje slike in povezave do izdelka.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">21. apr. 2026</span></div>
+          <h3 class="log-role">v2: strukturirani podatki v Pythonu<span class="log-org">Napisano na novo tri dni pozneje</span></h3>
+          <p>Namesto branja PDF-jev je nova različica uporabljala strukturirane podatke o izdelkih iz spletnih trgovin Mercator, Spar, Lidl in Tuš drogerija. Brez PDF-jev in brez jezikovnega modela, ki bi ugibal cene.</p>
+          <p>Vsaka trgovina izdelek opiše drugače, zato vsaka skripta svoje podatke pretvori v enako obliko: cene v centih, datumi v UTC, popust, slika in povezava do vira. ID izdelka se izračuna iz trgovine in njene šifre izdelka, zato dnevni zagon obstoječe izdelke posodobi in jih ne podvaja.</p>
+        </li>
+        <li class="log-entry">
+          <div class="log-head"><span class="log-when">13. maj 2026</span></div>
+          <h3 class="log-role">Da zdrži<span class="log-org">Ko odpove ena trgovina, druge delajo naprej</span></h3>
+          <p>Sprva je napaka v eni trgovini ustavila celoten zagon. To sem spremenil tako, da se napaka zabeleži, ostale trgovine pa tečejo naprej. Za vsako se zapiše tudi, koliko izdelkov je našla in koliko časa je trajalo, zato se tiha napaka hitro opazi.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Kje je danes</h2>
+      <p>Cenko deluje v živo, soekipniki pa so zajemalnik razvili naprej: dodali so Hofer in Eurospin ter večino trgovin prenesli v TypeScript na Cloudflare Workers.</p>
+    </section>
+
+    <section>
+      <h2>Kaj sem odnesel</h2>
+      <ul class="log-points case-points">
+        <li><strong>Najprej poišči strukturirane podatke.</strong> Branje PDF-jev je zadoščalo za demo. S podatki o izdelkih so cene točne, dobili pa smo še slike in povezave.</li>
+        <li><strong>Zagon naj bo ponovljiv.</strong> S stalnimi ID-ji lahko zajemalnik brez škode zaženeš dvakrat.</li>
+        <li><strong>Računaj, da bo kakšen vir odpovedal.</strong> Trgovine svoje strani spreminjajo brez opozorila, zato mora vsaka odpovedati sama zase.</li>
+      </ul>
+    </section>
+  </article>
+
+  <section class="case-links">
+    <div class="hero-actions">
+      <a class="btn" href="https://cenko.app" rel="noopener" target="_blank" data-i18n="case.openCenko">Open Cenko</a>
+      <a class="btn btn-ghost" href="../#contact" data-i18n="case.contact">Get in touch</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>© 2026 Tian Istenič</p>
+</footer>
+
+<script type="module" src="../js/i18n.js"></script>
+<script type="module" src="../js/case.js"></script>
+</body>
+</html>

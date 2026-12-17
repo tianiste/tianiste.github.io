@@ -4,7 +4,7 @@ import { getLang } from './i18n.js';
 const show = () => {
   const lang = getLang();
   document.querySelectorAll('[data-only-lang]').forEach((el) => { el.hidden = el.dataset.onlyLang !== lang; });
-  document.title = lang === 'sl' ? 'UM Calendar, študija primera: Tian Istenič' : 'UM Calendar case study: Tian Istenič';
+  document.title = lang === 'sl' ? document.body.dataset.titleSl : document.body.dataset.titleEn;
 };
 document.addEventListener('langchange', show);
 show();

@@ -2,133 +2,49 @@
 <html lang="sl">
 <head>
 <meta charset="utf-8">
-<title>Tian Istenič — življenjepis</title>
-<meta name="robots" content="noindex">
-<!-- Source of tian-istenic-zivljenjepis.pdf (Slovenian CV). Rebuild with:
+<!-- Source of tian-istenic-zivljenjepis.pdf. Rebuild with:
      chromium --headless --no-pdf-header-footer --print-to-pdf=cv/tian-istenic-zivljenjepis.pdf cv/cv-sl.html -->
+<title>Tian Istenič - življenjepis</title>
 <style>
-  @page { size: A4; margin: 11mm 14mm 10mm; }
+  @page { size: A4; margin: 11mm 14mm 10mm 14mm; }
   * { box-sizing: border-box; }
-  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-size: 9.1pt; line-height: 1.36; color: #1d252c; }
+  body {
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    font-size: 9.6pt; line-height: 1.2; color: #1a1a1a; margin: 0;
+  }
   a { color: inherit; text-decoration: none; }
-  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 9px; border-bottom: 2px solid #00ADD8; }
-  h1 { font-size: 22pt; line-height: 1; margin: 0 0 5px; font-weight: 700; letter-spacing: -0.01em; }
-  .role { font-size: 11pt; color: #00799a; font-weight: 600; margin: 0; }
-  .contact { text-align: right; font-size: 8.8pt; color: #3d4a54; line-height: 1.55; }
-  .summary { margin: 10px 0 2px; font-size: 9.6pt; }
-  h2 { font-size: 8.6pt; text-transform: uppercase; letter-spacing: .09em; color: #00799a; margin: 9px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #d5dde2; }
-  .item { margin: 0 0 5px; break-inside: avoid; }
-  .head { display: flex; justify-content: space-between; gap: 12px; }
-  .head b { font-weight: 600; }
-  .when { color: #5a6872; white-space: nowrap; font-size: 8.8pt; }
-  .sub { color: #4a5862; font-size: 8.9pt; }
-  ul { margin: 2px 0 0; padding-left: 14px; }
-  li { margin: 0 0 1.5px; }
-  .tech { color: #5a6872; font-size: 8.5pt; }
-  .skills { display: grid; grid-template-columns: 128px 1fr; gap: 2px 10px; }
-  .skills dt { font-weight: 600; }
-  .skills dd { margin: 0; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  header { margin-bottom: 7pt; }
+  h1 { font-size: 19pt; margin: 0 0 1pt 0; letter-spacing: 0.2pt; }
+  .tagline { font-size: 10.5pt; margin: 0 0 3pt 0; }
+  .contact, .avail { margin: 0; font-size: 9.5pt; }
+  .avail { color: #333; margin-top: 1pt; }
+  .summary { margin: 4pt 0 0 0; }
+  h2 {
+    font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.8pt;
+    border-bottom: 0.8pt solid #444; padding-bottom: 1pt; margin: 6pt 0 3pt 0;
+  }
+  .entry { margin-bottom: 3.5pt; break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; gap: 10pt; }
+  .head { font-weight: 600; }
+  .date { white-space: nowrap; color: #333; }
+  .sub { font-style: italic; color: #333; }
+  ul { margin: 1.5pt 0 0 0; padding-left: 13pt; }
+  li { margin: 0 0 1pt 0; }
+  .stack { color: #333; margin-top: 1pt; }
+  .stack b { font-weight: 600; }
+  .skills p { margin: 0 0 1.5pt 0; }
+  .skills b { font-weight: 600; }
+  .todo { background: #fff3b0; }
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>Tian Istenič</h1>
-    <p class="role">Backend razvijalec · Go, REST API-ji, PostgreSQL</p>
-  </div>
-  <div class="contact">
-    Žiri · delo na lokaciji ali hibridno<br>
-    <a href="mailto:tian.istenic34@gmail.com">tian.istenic34@gmail.com</a><br>
-    <a href="https://tianistenic.dev">tianistenic.dev</a> · <a href="https://github.com/tianiste">github.com/tianiste</a><br>
-    <a href="https://www.linkedin.com/in/tian-istenic">linkedin.com/in/tian-istenic</a>
-  </div>
+  <h1>Tian Istenič</h1>
+  <p class="tagline">Backend razvijalec (Go) · študent 3. letnika na FOV, Univerza v Mariboru</p>
+  <p class="contact"><a href="mailto:tian.istenic34@gmail.com">tian.istenic34@gmail.com</a> · <a href="https://github.com/tianiste">github.com/tianiste</a> · <a href="https://tianistenic.dev">tianistenic.dev</a> · <a href="https://linkedin.com/in/tian-istenic">linkedin.com/in/tian-istenic</a></p>
+  <p class="avail">Žiri · delo v Ljubljani (na lokaciji ali hibridno) ali na daljavo · polni delovni čas jan.–feb. 2027 in 9. 7.–9. 8. 2027, sicer 3–4 dni na teden</p>
+  <p class="summary">Razvijam backend, večinoma v Go. Na praksi v NGEN-u sem delal na mikrostoritvah v Go, doma pa vzdržujem dva javna API-ja, ki dobita vsak skoraj 50.000 zahtevkov na mesec. Iščem 120-urno prakso, nato pa študentsko delo.</p>
 </header>
-
-<p class="summary">Študent informacijskih sistemov na Univerzi v Mariboru (FOV) in backend razvijalec, osredotočen na Go. Gradim API-je in storitve, ki so preproste, hitre in zanesljive, ter vzdržujem aplikacije, ki jih ljudje res uporabljajo: moj API za urnik FOV je v zadnjih 30 dneh obdelal 48.000 zahtev. Iščem backend prakso ali študentsko delo.</p>
-
-<h2>Delovne izkušnje</h2>
-<div class="item">
-  <div class="head"><span><b>Backend razvijalec, praksa</b> · NGEN</span><span class="when">jun. – sep. 2026 · Žirovnica, na lokaciji</span></div>
-  <ul>
-    <li>Razvijal backend storitve v Go za mikrostoritveno platformo v energetiki</li>
-    <li>Delal z industrijskimi in energetskimi komunikacijskimi protokoli, Modbus in IEC-104</li>
-    <li>Postavil CI/CD cevovode z Gitea Actions in uvedel varnostno preverjanje z OSV-Scanner</li>
-    <li>Pomagal načrtovati večje tehnične spremembe sistema</li>
-  </ul>
-  <div class="tech">Go · PostgreSQL · Modbus · IEC-104 · Gitea Actions · OSV-Scanner</div>
-</div>
-<div class="item">
-  <div class="head"><span><b>IT praktikant, dijaška praksa</b> · Alpina d.o.o.</span><span class="when">nov. – dec. 2022 · Žiri, na lokaciji</span></div>
-  <ul>
-    <li>Pisal SQL poizvedbe za poročila na podatkih podjetja; pomagal IT ekipi pri backend nalogah in podpori</li>
-  </ul>
-</div>
-
-<h2>Projekti</h2>
-<div class="item">
-  <div class="head"><span><b>UM Calendar</b> · umcalendar.com</span><span class="when">2025 – danes</span></div>
-  <ul>
-    <li>Aplikacija za urnik in .ics viri za študente Univerze v Mariboru (FOV): 48k zahtev na API v 30 dneh</li>
-    <li>API vsako uro preveri urnik fakultete in s pomočjo ETagov ne prenaša vsega znova</li>
-    <li>Prepisan iz Pythona v C# in Go s PostgreSQL, po koncu brezplačnega paketa Azure pa prenesen na Cloudflare Worker</li>
-  </ul>
-  <div class="tech">Go · PostgreSQL · Docker · TypeScript · Cloudflare Workers · D1 · Vue · GitHub Actions</div>
-</div>
-<div class="item">
-  <div class="head"><span><b>Cenko</b> · cenko.app · Dragonhack 2026, nagrada Best use of APIs</span><span class="when">apr. 2026</span></div>
-  <ul>
-    <li>Ekipna aplikacija z vsemi akcijami večjih slovenskih trgovin; prevzel sem podatkovni del</li>
-    <li>Napisal zajemalnik za pet trgovskih verig: sočasni prenosi, napaka ene trgovine ne ustavi ostalih</li>
-  </ul>
-  <div class="tech">Go · Python · Cloudflare Workers</div>
-</div>
-<div class="item">
-  <div class="head"><span><b>SkyProgression</b> · skyprogression.dev</span><span class="when">2026</span></div>
-  <ul>
-    <li>API na Cloudflare Workers, stran in mod za Minecraft za igralce Hypixel SkyBlocka: 47k zahtev v 30 dneh</li>
-    <li>API hrani Hypixel ključ, predpomni profile in cene ter omejuje zahteve; stran in mod si delita isto računsko jedro</li>
-  </ul>
-  <div class="tech">TypeScript · Cloudflare Workers · Java · Astro · GitHub Actions</div>
-</div>
-<div class="item">
-  <div class="head"><span><b>Klassdeck</b> · klassdeck.vercel.app</span><span class="tech">Next.js · TypeScript · PostgreSQL · MCP · OAuth 2.1</span></div>
-  <ul>
-    <li>OAuth 2.1 avtorizacijski strežnik in MCP končna točka, prek katere študenti povežejo svoj AI in shranijo kvize, ki jih ustvari</li>
-  </ul>
-</div>
-<div class="two">
-  <div class="item">
-    <div class="head"><span><b>API za beleženje treningov</b></span></div>
-    <ul><li>Go REST API v plasteh repo, service in handler; JWT z rotirajočimi, zgoščenimi osvežilnimi žetoni; omejevanje zahtev; Docker slika brez skrbniških pravic</li></ul>
-    <div class="tech">Go · Gin · SQLite · Redis · JWT · Docker</div>
-  </div>
-  <div class="item">
-    <div class="head"><span><b>Load balancer in caching proxy</b></span></div>
-    <ul><li>Round-robin HTTP load balancer s preverjanjem zdravja in ponovnimi poskusi ter caching proxy v pomnilniku, varen pri sočasnih zahtevah</li></ul>
-    <div class="tech">Go standardna knjižnica · sync/atomic · RWMutex</div>
-  </div>
-</div>
-
-<h2>Hackathoni</h2>
-<div class="item"><b>Dragonhack 2026</b>: nagrada Best use of APIs z aplikacijo Cenko · <b>AdaHack 2026</b>: zDoma, spremljanje bolnikov s srčnim popuščanjem na domu, ekipa štirih, delujoč prototip</div>
-
-<h2>Izobraževanje</h2>
-<div class="item">
-  <div class="head"><span><b>Univerzitetni študij, Organizacija in management informacijskih sistemov</b> · Univerza v Mariboru, FOV</span><span class="when">2024 – 2027 (predvidoma)</span></div>
-  <div class="sub">Skupinski projekt za pravo stranko, MAOP: krajši čas reševanja zahtevkov za podporo</div>
-</div>
-<div class="item">
-  <div class="head"><span><b>Tehnik računalništva</b> · Srednja tehniška šola Kranj</span><span class="when">2021 – 2024</span></div>
-</div>
-
-<h2>Znanja</h2>
-<dl class="skills">
-  <dt>Backend</dt><dd>Go, REST API-ji, PostgreSQL, SQL, Redis, Docker, Gin, JWT in OAuth 2.1, MCP strežniki, CI/CD</dd>
-  <dt>Oblak</dt><dd>Cloudflare Workers in D1, Azure, Supabase, Vercel</dd>
-  <dt>Uporabljal tudi</dt><dd>TypeScript, Java, C#, Python, Rust · React, Next.js, Vue, Astro, Tailwind CSS</dd>
-  <dt>Jeziki</dt><dd>slovenščina (materni jezik), angleščina (tekoče)</dd>
-</dl>
+<section><h2>Delovne izkušnje</h2><div class="entry"><div class="row"><span class="head">NGEN, backend razvijalec (praksa)</span><span class="date">jun. 2026 – sep. 2026</span></div><div class="sub">Hranjenje, trgovanje in dobava energije · ekipa ESGP · Žirovnica</div><ul><li>Razvijal mikrostoritve v Go na zahtevni energetski platformi; storitve si naloge izmenjujejo asinhrono prek RabbitMQ.</li><li>Delal z industrijskima komunikacijskima protokoloma Modbus in IEC-104.</li><li>Postavil CI/CD cevovode v Gitea Actions in uvedel varnostno pregledovanje odvisnosti z OSV-Scannerjem.</li><li>Sodeloval pri načrtovanju večjih tehničnih sprememb sistema.</li></ul><div class="stack"><b>Stack:</b> Go, PostgreSQL, RabbitMQ, Docker, Gitea Actions, OSV-Scanner, Modbus, IEC-104</div></div><div class="entry"><div class="row"><span class="head">Alpina d.o.o., praksa v IT oddelku (srednja šola)</span><span class="date">nov. 2022 – dec. 2022</span></div><ul><li>Pisal SQL poizvedbe za obdelavo podatkov in poročila ter z IT ekipo pomagal pri podpori poslovnim aplikacijam.</li></ul></div></section><section><h2>Projekti</h2><div class="entry"><div class="row"><span class="head">Cenko, <a href="https://cenko.app">cenko.app</a> · nagrada Best use of APIs na Dragonhacku 2026</span><span class="date">apr. 2026</span></div><div class="sub">Ekipni projekt: vse akcije večjih slovenskih trgovcev v eni aplikaciji</div><ul><li>Prevzel podatkovni del: napisal scraper, ki pobira akcije iz Mercatorja, Spara, Lidla, Tuša in Tuš drogerije, najprej v Go, nato prepisan v Python.</li><li>Katalogi se prenašajo vzporedno, izpad ene trgovine ne ustavi ostalih, vsak izdelek pa pride v bazo s sliko in povezavo do vira. Po hackathonu sem delal naprej, dokler aplikacija ni zaživela.</li></ul><div class="stack"><b>Stack:</b> Go, Python, vzporedna obdelava, scraping</div></div><div class="entry"><div class="row"><span class="head">SkyProgression, <a href="https://skyprogression.dev">skyprogression.dev</a></span><span class="date">okt. 2026 – danes</span></div><div class="sub">Mod za Hypixel SkyBlock (Minecraft) v Javi, s spletno stranjo in API-jem</div><ul><li>API na Cloudflare Workers hrani ključ za Hypixel API na strežniku, predpomni profile igralcev in tržne cene ter omejuje število zahtevkov na IP in na igralca. Zastarel profil takoj vrne in ga osveži v ozadju, cene pa osvežuje po delih zaradi omejitve 10 ms procesorskega časa na zagon.</li><li>Okoli 47.000 zahtevkov na API in 500 obiskov v 30 dneh (Cloudflare, nov.–dec. 2026).</li></ul><div class="stack"><b>Stack:</b> TypeScript, Cloudflare Workers, KV, Java, Astro, GitHub Actions</div></div><div class="entry"><div class="row"><span class="head">UM Calendar, <a href="https://umcalendar.com">umcalendar.com</a></span><span class="date">okt. 2025 – danes</span></div><div class="sub">Urnik FOV kot koledarji .ics, na katere se naročijo študenti, in spletna aplikacija</div><ul><li>API vsako uro preveri urnik in z ETag/Last-Modified prenese le spremenjene koledarje. Okoli 48.000 zahtevkov v 30 dneh.</li><li>Backend sem napisal v štirih tehnologijah: Python, C# na Azure, Go s PostgreSQL in zdaj TypeScript na Cloudflare Workers z D1, ko je brezplačni Azure potekel.</li></ul><div class="stack"><b>Stack:</b> TypeScript, Cloudflare Workers, D1, Go, PostgreSQL, Docker</div></div><div class="entry"><div class="row"><span class="head">Sistemski projekti v Go, github.com/tianiste</span><span class="date">2025 – 2026</span></div><ul><li><b>load-balancer</b>: porazdeljevalnik obremenitve (round-robin) s preverjanjem delovanja strežnikov in ponovnimi poskusi. <b>caching-proxy-cli</b>: HTTP proxy s predpomnilnikom v pomnilniku. <b>shell-go</b>: ukazna lupina s cevmi, preusmeritvami, zgodovino in samodokončanjem.</li></ul></div></section><section><h2>Hackathoni</h2><div class="entry"><div class="row"><span class="head">AdaHack 2026 (Klub Ada), Ljubljana</span><span class="date">nov. 2026</span></div><ul><li>V ekipi štirih razvili zDoma, delujoč prototip za spremljanje bolnikov s srčnim popuščanjem doma po odpustu iz bolnišnice (izziv podjetja IXTLAN TEAM).</li></ul></div></section><section><h2>Izobrazba</h2><div class="entry"><div class="row"><span class="head">Univerza v Mariboru, Fakulteta za organizacijske vede (Kranj)</span><span class="date">okt. 2024 – okt. 2027</span></div><div class="sub">Visokošolski strokovni študij Organizacija in management informacijskih sistemov · 3. letnik</div><ul><li>Skupinski projekt za podjetje MAOP: obrazec, ki z AI preveri, ali je zahtevek za podporo popoln, preden pride v Jiro.</li></ul></div><div class="entry"><div class="row"><span class="head">Srednja tehniška šola Kranj, tehnik računalništva</span><span class="date">2021 – 2024</span></div></div></section><section class="skills"><h2>Znanja</h2><p><b>Backend:</b> Go (Gin), REST API-ji, PostgreSQL, SQL, Redis, SQLite, RabbitMQ, Docker, JWT/OAuth, CI/CD (GitHub Actions, Gitea Actions)</p><p><b>Oblak:</b> Cloudflare Workers, D1, KV, Azure, Supabase · <b>Protokoli:</b> Modbus, IEC-104</p><p><b>Uporabljam tudi:</b> TypeScript, Java, Python, C# (ASP.NET Core) · <b>Frontend po potrebi:</b> Vue, React, Astro, Tailwind</p><p><b>Razvoj z AI orodji:</b> Claude Code, Codex</p><p><b>Jeziki:</b> slovenščina (materni jezik), angleščina (tekoče)</p></section>
 </body>
 </html>

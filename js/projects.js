@@ -212,7 +212,8 @@ export const PROJECTS = [
     featured: true,
     hook: { en: 'Won Best use of APIs at Dragonhack · I built the scraper', sl: 'Zmaga Best use of APIs na Dragonhacku · moj del: zajemalnik' },
     stack: ['Go', 'Python', 'Flutter', 'Cloudflare Workers'],
-    live: 'https://cenko.app', code: 'https://github.com/lebaaar/cenko',
+    live: 'https://cenko.app',
+    caseStudy: 'case/cenko.html',
     en: {
       title: 'Cenko',
       summary: 'Every deal from the major Slovenian grocery stores in one app, with shared shopping lists and receipt scanning. Built by our team at Dragonhack 2026, where it won Best use of APIs.',
