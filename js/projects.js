@@ -3,24 +3,28 @@ import { getLang, t } from './i18n.js';
 // Real projects, details taken from each repo's README.
 export const PROJECTS = [
   {
-    id: 'skyprogression', name: 'skyprogression', lang: 'Java', kind: { en: 'Mod, site, API', sl: 'Mod, stran, API' },
+    id: 'skyprogression', name: 'skyprogression', lang: 'Java', kind: { en: 'API, site, mod', sl: 'API, stran, mod' },
+    featured: true,
+    hook: { en: 'Cloudflare API, website and mod · 47k API requests a month', sl: 'API na Cloudflare, stran in mod · 47k zahtev na mesec' },
     stack: ['Java', 'Fabric', 'TypeScript', 'Astro', 'React', 'Tailwind CSS', 'Cloudflare Workers', 'GitHub Actions'],
     tags: ['REST API'],
     live: 'https://skyprogression.dev', code: 'https://github.com/tianiste/SkyProgression',
     stats: [{ n: '~500', en: 'visits in 30 days', sl: 'obiskov v 30 dneh' }, { n: '47k', en: 'API requests in 30 days', sl: 'zahtev na API v 30 dneh' }],
     en: {
       title: 'SkyProgression',
-      summary: 'A Hypixel SkyBlock progression mod for Minecraft, with a website and an API around it. It breaks every mining stat down by source, models your rate for each method and ranks upgrades by how much they raise it per coin.',
-      points: ['Fabric mod in Java: stat breakdown, rates for 12 mining methods, an upgrade plan and a session tracker', 'skyprogression.dev (Astro) carries community guides and player lookups, computed by the same engine as the mod', 'Cloudflare Worker API holds the Hypixel key, caches profiles and prices, and rate-limits'],
+      summary: 'A progression tool for Hypixel SkyBlock players: a Cloudflare Workers API, a website and a Minecraft mod, all running the same engine. It breaks every mining stat down by source, models your rate for each method and ranks upgrades by how much they raise it per coin.',
+      points: ['Cloudflare Worker API holds the Hypixel key, caches profiles and prices, and rate-limits', 'skyprogression.dev (Astro) carries community guides and player lookups, computed by the same engine as the mod', 'Fabric mod in Java: stat breakdown, rates for 12 mining methods, an upgrade plan and a session tracker'],
     },
     sl: {
       title: 'SkyProgression',
-      summary: 'Mod za napredek v Hypixel SkyBlocku za Minecraft, s spletno stranjo in API-jem okoli njega. Vsako rudarsko statistiko razdeli po virih, izračuna hitrost za vsak način in razvrsti nadgradnje po tem, koliko jo dvignejo na kovanec.',
-      points: ['Fabric mod v Javi: razčlenitev statistik, hitrosti za 12 načinov rudarjenja, načrt nadgradenj in sledenje seje', 'skyprogression.dev (Astro) gosti vodnike skupnosti in poizvedbe igralcev, izračunane z istim jedrom kot mod', 'API na Cloudflare Workers hrani Hypixel ključ, predpomni profile in cene ter omejuje zahteve'],
+      summary: 'Orodje za napredek igralcev Hypixel SkyBlocka: API na Cloudflare Workers, spletna stran in mod za Minecraft, vsi z istim jedrom. Vsako rudarsko statistiko razdeli po virih, izračuna hitrost za vsak način in razvrsti nadgradnje po tem, koliko jo dvignejo na kovanec.',
+      points: ['API na Cloudflare Workers hrani Hypixel ključ, predpomni profile in cene ter omejuje zahteve', 'skyprogression.dev (Astro) gosti vodnike skupnosti in poizvedbe igralcev, izračunane z istim jedrom kot mod', 'Fabric mod v Javi: razčlenitev statistik, hitrosti za 12 načinov rudarjenja, načrt nadgradenj in sledenje seje'],
     },
   },
   {
     id: 'um-calendar', name: 'um-calendar', lang: 'Go', kind: { en: 'Web app, API', sl: 'Aplikacija, API' },
+    featured: true,
+    hook: { en: 'Timetable app and API for FOV students · 48k requests a month', sl: 'Urnik in API za študente FOV · 48k zahtev na mesec' },
     stack: ['Go', 'PostgreSQL', 'Docker', 'TypeScript', 'Cloudflare Workers', 'D1', 'Vue', 'Tailwind CSS', 'PWA', 'GitHub Actions'],
     tags: ['REST API', 'SQL', 'Azure', 'ASP.NET Core'],
     live: 'https://umcalendar.com', code: 'https://github.com/tianiste/um-calendar-backend-go',
@@ -40,6 +44,7 @@ export const PROJECTS = [
   },
   {
     id: 'modpaddock', name: 'modpaddock', lang: 'Go', kind: { en: 'Web app', sl: 'Spletna aplikacija' },
+    hook: { en: 'Daily crawler that merges dozens of mod sites into one catalog', sl: 'Dnevni pajek, ki desetine strani z modi združi v en katalog' },
     stack: ['Go', 'Cloudflare Pages'],
     live: 'https://modpaddock.pages.dev',
     en: {
@@ -55,6 +60,7 @@ export const PROJECTS = [
   },
   {
     id: 'ac-host', name: 'ac-host', lang: 'C#', kind: { en: 'Desktop app', sl: 'Namizna aplikacija' },
+    hook: { en: 'One-click Assetto Corsa server host, no port forwarding', sl: 'Strežnik za Assetto Corsa z enim klikom, brez preusmerjanja vrat' },
     stack: ['C#', '.NET', 'Windows', 'AssettoServer', 'ZeroTier'],
     download: 'https://github.com/tianiste/ac-host/releases/latest', code: 'https://github.com/tianiste/ac-host',
     en: {
@@ -70,23 +76,25 @@ export const PROJECTS = [
   },
   {
     id: 'klassdeck', name: 'klassdeck', lang: 'TypeScript', kind: { en: 'Web app', sl: 'Spletna aplikacija' },
+    hook: { en: 'OAuth 2.1 and MCP server that saves the quizzes your AI makes', sl: 'OAuth 2.1 in MCP strežnik, ki shrani kvize, ki jih ustvari tvoj AI' },
     stack: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Tailwind CSS', 'MCP', 'OAuth 2.1'],
     tags: ['SQL', 'Vercel'],
     live: 'https://klassdeck.vercel.app', code: 'https://github.com/tianiste/klassdeck',
     cmd: 'npm run smoke   # checks the whole MCP flow',
     en: {
       title: 'Klassdeck',
-      summary: 'Students and teachers connect their own AI, like Claude or ChatGPT, through MCP. The quizzes and flashcards it makes are saved to their account and shared with their class.',
+      summary: 'Students connect their own AI, like Claude or ChatGPT, through MCP, and the quizzes and flashcards it makes are saved to their account. Sharing with a class is next.',
       points: ['OAuth 2.1 authorization server for MCP clients, with login and consent screens', 'MCP endpoint with tools to create, extend, list and fetch study sets', 'Postgres with migrations; local development runs without Docker'],
     },
     sl: {
       title: 'Klassdeck',
-      summary: 'Študenti in učitelji prek MCP povežejo svoj AI, na primer Claude ali ChatGPT. Kvizi in kartice, ki jih ustvari, se shranijo v njihov račun in delijo z razredom.',
+      summary: 'Študenti prek MCP povežejo svoj AI, na primer Claude ali ChatGPT, kvizi in kartice, ki jih ustvari, pa se shranijo v njihov račun. Deljenje z razredom je naslednji korak.',
       points: ['OAuth 2.1 avtorizacijski strežnik za MCP odjemalce, z zaslonoma za prijavo in soglasje', 'MCP končna točka z orodji za ustvarjanje, dopolnjevanje, izpis in branje sklopov', 'Postgres z migracijami; lokalni razvoj deluje brez Dockerja'],
     },
   },
   {
     id: 'movie-track', name: 'movie-track', lang: 'TypeScript', kind: { en: 'Extension', sl: 'Razširitev' },
+    hook: { en: 'Browser extension that syncs your watch history', sl: 'Razširitev, ki sinhronizira zgodovino gledanja' },
     stack: ['TypeScript', 'Chrome extension', 'Supabase'],
     live: 'https://tianiste.github.io/movie-track/', code: 'https://github.com/tianiste/movie-track',
     en: {
@@ -102,6 +110,7 @@ export const PROJECTS = [
   },
   {
     id: 'load-balancer', name: 'load-balancer', lang: 'Go', kind: { en: 'Systems', sl: 'Sistemi' },
+    hook: { en: 'Round-robin HTTP load balancer with health checks', sl: 'Round-robin HTTP load balancer s preverjanjem zdravja' },
     stack: ['Go', 'net/http/httputil'],
     code: 'https://github.com/tianiste/load-balancer',
     cmd: 'go run main.go -port 3030 -backends "http://localhost:8080,http://localhost:8081"',
@@ -118,6 +127,7 @@ export const PROJECTS = [
   },
   {
     id: 'caching-proxy', name: 'caching-proxy-cli', lang: 'Go', kind: { en: 'CLI', sl: 'CLI' },
+    hook: { en: 'HTTP caching proxy, safe under concurrent requests', sl: 'HTTP caching proxy, varen pri sočasnih zahtevah' },
     stack: ['Go', 'sync.RWMutex'],
     code: 'https://github.com/tianiste/caching-proxy-cli',
     en: {
@@ -133,6 +143,7 @@ export const PROJECTS = [
   },
   {
     id: 'workout-tracker', name: 'workout-tracker-api', lang: 'Go', kind: { en: 'API', sl: 'API' },
+    hook: { en: 'Go REST API: JWT, rotating refresh tokens, Docker', sl: 'Go REST API: JWT, rotirajoči osvežilni žetoni, Docker' },
     stack: ['Go', 'Gin', 'SQLite', 'Redis', 'JWT', 'Docker'],
     tags: ['REST API', 'SQL'],
     code: 'https://github.com/tianiste/workout-tracker-api',
@@ -149,6 +160,7 @@ export const PROJECTS = [
   },
   {
     id: 'shell-go', name: 'shell-go', lang: 'Go', kind: { en: 'Systems', sl: 'Sistemi' },
+    hook: { en: 'Unix shell: pipes, redirection, history, tab completion', sl: 'Lupina: cevi, preusmerjanje, zgodovina, dokončanje s Tab' },
     stack: ['Go'],
     code: 'https://github.com/tianiste/shell-go',
     cmd: 'go run ./app/*.go',
@@ -165,6 +177,7 @@ export const PROJECTS = [
   },
   {
     id: 'print-cam', name: 'print-cam', lang: 'Go', kind: { en: 'Web app', sl: 'Spletna aplikacija' },
+    hook: { en: 'WebRTC webcam stream for watching my 3D printer', sl: 'WebRTC prenos kamere za spremljanje 3D tiskalnika' },
     stack: ['Go', 'WebRTC', 'Vite'],
     code: 'https://github.com/tianiste/print-cam',
     en: {
@@ -180,6 +193,7 @@ export const PROJECTS = [
   },
   {
     id: 'patchwatch', name: 'deadlock-patchwatch', lang: 'Python', kind: { en: 'Web app', sl: 'Spletna aplikacija' },
+    hook: { en: 'Every Deadlock hero buff and nerf, tagged automatically', sl: 'Vse okrepitve in oslabitve junakov, samodejno označene' },
     stack: ['Python', 'JavaScript', 'Steam News API', 'GitHub Actions', 'GitHub Pages'],
     live: 'https://tianiste.github.io/deadlock-patchwatch/', code: 'https://github.com/tianiste/deadlock-patchwatch',
     en: {
@@ -195,6 +209,8 @@ export const PROJECTS = [
   },
   {
     id: 'cenko', name: 'cenko', lang: 'Go', kind: { en: 'Hackathon win', sl: 'Zmaga na hackathonu' },
+    featured: true,
+    hook: { en: 'Won Best use of APIs at Dragonhack · I built the scraper', sl: 'Zmaga Best use of APIs na Dragonhacku · moj del: zajemalnik' },
     stack: ['Go', 'Python', 'Flutter', 'Cloudflare Workers'],
     live: 'https://cenko.app', code: 'https://github.com/lebaaar/cenko',
     en: {
@@ -210,6 +226,7 @@ export const PROJECTS = [
   },
   {
     id: 'gym-tracker', name: 'gym-tracker', lang: 'TypeScript', kind: { en: 'Web app', sl: 'Spletna aplikacija' },
+    hook: { en: 'Offline-first gym log that installs like an app', sl: 'Dnevnik treningov, ki deluje brez povezave' },
     stack: ['TypeScript', 'React', 'Vite', 'Tailwind CSS', 'PWA', 'PostgreSQL'],
     tags: ['SQL'],
     live: 'https://gymlog.tech',
@@ -226,6 +243,7 @@ export const PROJECTS = [
   },
   {
     id: 'blame-the-key', name: 'blame-the-key', lang: 'JavaScript', kind: { en: 'Video series', sl: 'Video serija' },
+    hook: { en: 'Animated shorts rendered from script files', sl: 'Animirani videi, izrisani iz datotek s scenarijem' },
     stack: ['Node.js', 'HTML animation', 'Kokoro TTS'],
     live: 'https://www.youtube.com/@blamethekey', cta: 'watch',
     en: {
@@ -241,6 +259,7 @@ export const PROJECTS = [
   },
   {
     id: 'gigargb', name: 'gigargb', lang: 'Rust', kind: { en: 'Desktop app', sl: 'Namizna aplikacija' },
+    hook: { en: 'Motherboard RGB over raw USB HID, no vendor software', sl: 'RGB matične plošče prek USB HID, brez programa proizvajalca' },
     stack: ['Rust', 'Tauri 2', 'USB HID'],
     code: 'https://github.com/tianiste/GigaRGB',
     en: {
@@ -256,6 +275,7 @@ export const PROJECTS = [
   },
   {
     id: 'avtoestetika', name: 'avtoestetika', lang: 'HTML', kind: { en: 'Client site', sl: 'Spletna stran za stranko' },
+    hook: { en: 'Website for a local car detailing business', sl: 'Spletna stran za lokalno podjetje za nego vozil' },
     stack: ['HTML', 'CSS', 'JavaScript', 'GitHub Pages'],
     live: 'https://jslabe28.github.io/avtoestetika/index.html',
     en: {
@@ -271,10 +291,12 @@ export const PROJECTS = [
   },
 ];
 
-// Finished, live work first: that's what people will actually click.
-const ORDER = ['skyprogression', 'um-calendar', 'cenko', 'modpaddock', 'ac-host', 'klassdeck', 'gym-tracker', 'movie-track', 'avtoestetika', 'patchwatch', 'blame-the-key', 'gigargb', 'load-balancer', 'caching-proxy', 'workout-tracker', 'shell-go', 'print-cam'];
+// Three backend projects with real users first, then the rest of the shipped work,
+// then the smaller builds. Each group must stay contiguous in ORDER.
+const ORDER = ['um-calendar', 'cenko', 'skyprogression', 'ac-host', 'modpaddock', 'klassdeck', 'gym-tracker', 'movie-track', 'patchwatch', 'avtoestetika', 'blame-the-key', 'workout-tracker', 'load-balancer', 'caching-proxy', 'shell-go', 'gigargb', 'print-cam'];
 PROJECTS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-const groupOf = (p) => (p.live || p.download ? 'live' : 'code');
+const groupOf = (p) => (p.featured ? 'featured' : p.live || p.download ? 'live' : 'code');
+const GROUP_LABEL = { featured: 'work.groupFeatured', live: 'work.groupLive', code: 'work.groupCode' };
 
 // Exact tag match for 'tag:a,b' queries (used by the skills list).
 export const tagsOf = (p) => [p.lang, ...p.stack, ...(p.tags || [])].map((x) => x.toLowerCase());
@@ -299,7 +321,7 @@ function init(root) {
   const matches = (p, q) => {
     if (!q) return true;
     if (q.toLowerCase().startsWith('tag:')) return hasTag(p, q.slice(4).split(',').map((x) => x.trim()).filter(Boolean));
-    const text = [p.name, p.lang, p.kind.en, p.kind.sl, p.en.title, p.en.summary, p.sl.summary, ...p.stack].join(' ').toLowerCase();
+    const text = [p.name, p.lang, p.hook.en, p.hook.sl, p.sl.title, p.kind.en, p.kind.sl, p.en.title, p.en.summary, p.sl.summary, ...p.stack].join(' ').toLowerCase();
     return q.toLowerCase().split(/\s+/).every((w) => text.includes(w));
   };
 
@@ -326,17 +348,17 @@ function init(root) {
         const h = document.createElement('li');
         h.className = 'picker-group';
         h.setAttribute('role', 'presentation');
-        h.textContent = t(lastGroup === 'live' ? 'work.groupLive' : 'work.groupCode');
+        h.textContent = t(GROUP_LABEL[lastGroup]);
         list.append(h);
       }
       const li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.id = `proj-${p.id}`;
-      li.className = 'picker-item';
+      li.className = 'picker-item' + (p.featured ? ' is-featured' : '');
       li.setAttribute('aria-selected', String(i === active));
-      li.innerHTML = `<span class="caret" aria-hidden="true">${i === active ? '›' : ''}</span><span class="dot" style="background:${LANG_COLOR[p.lang] || '#bdbdbd'}" aria-hidden="true"></span><span class="nm"></span><span class="kd"></span>`;
-      li.querySelector('.nm').textContent = p.name;
-      li.querySelector('.kd').textContent = p.kind[lang];
+      li.innerHTML = `<span class="caret" aria-hidden="true">${i === active ? '›' : ''}</span><span class="dot" style="background:${LANG_COLOR[p.lang] || '#bdbdbd'}" aria-hidden="true"></span><span class="txt"><span class="nm"></span><span class="hk"></span></span>`;
+      li.querySelector('.nm').textContent = p[lang].title;
+      li.querySelector('.hk').textContent = p.hook[lang];
       li.addEventListener('click', () => {
         active = i; renderList();
         if (stacked.matches) preview.closest('.pane').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
