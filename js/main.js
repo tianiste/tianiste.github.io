@@ -522,6 +522,10 @@ controls.enablePan = false;
 controls.minPolarAngle = Math.PI * 0.2;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.rotateSpeed = 0.6;
+// OrbitControls sets touch-action: none on the canvas, and the canvas fills the hero,
+// so on phones a swipe there could never scroll the page. Let vertical swipes scroll;
+// sideways drags still turn the desk.
+canvas.style.touchAction = 'pan-y';
 
 const screenWorld = new THREE.Vector3();
 const orbitTarget = new THREE.Vector3();
@@ -530,8 +534,14 @@ let mobile = false;
 
 function layout() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  renderer.setSize(w, h, false);
-  composer.setSize(w, h);
+  // phones fire resize whenever the address bar slides in or out; the canvas
+  // (100svh) keeps its size, so skip the costly render-target rebuild
+  const same = w === layout.w && h === layout.h;
+  layout.w = w; layout.h = h;
+  if (!same) {
+    renderer.setSize(w, h, false);
+    composer.setSize(w, h);
+  }
   camera.aspect = w / h;
   mobile = w < 760;
   // push the desk to the right half on wide screens so the headline has room
@@ -559,11 +569,14 @@ let dragging = false;
 const stage = document.querySelector('.stage');
 const heroCopy = document.querySelector('.hero-copy');
 const hint = document.querySelector('.hint');
+const sticky = document.querySelector('.sticky');
 let progress = 0;
 function onScroll() {
   const r = stage.getBoundingClientRect();
-  const total = stage.offsetHeight - innerHeight;
-  progress = Math.min(1, Math.max(0, -r.top / total));
+  // measure against the sticky box, not innerHeight: on phones innerHeight changes as
+  // the address bar moves, which made the camera jump mid-scroll
+  const total = stage.offsetHeight - sticky.offsetHeight;
+  progress = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
   heroCopy.style.opacity = String(Math.max(0, 1 - progress * 3));
   hint.style.opacity = String(Math.max(0, 1 - progress * 5));
 }
